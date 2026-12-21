@@ -193,8 +193,25 @@ anything in that group.
 
 ## UI
 
-There is none. The command line prints one line per step while a run progresses, and the JSONL
-trace is the full record.
+A local page over the same command line and traces. It starts a run, draws the workflow while the
+trace grows, replays a saved trace, and shows a run's tool calls and plan, the evaluation results
+and the limits. After Setup, from the `flagpoint/` folder:
+
+```sh
+uv run python -m ui.server
+```
+
+Then open http://127.0.0.1:8770. `--port` picks another port; Ctrl+C stops it.
+
+- It listens on 127.0.0.1 only, uses the standard library, and loads nothing from elsewhere.
+- A run from the page is `uv run flagpoint run ...` in a subprocess, one at a time, stopped after
+  300 seconds. For a live run the command line reads `.env` itself; the server never opens it.
+- Offline mode replays scripted answers and does not measure accuracy.
+- Replay walks through a trace in `logs/`; nothing is run again. A new clone has no trace, so
+  start an offline run first.
+- A trace holds evidence IDs, not tool output, so the Evidence view reads those lines from the
+  project files again.
+- The page does not review, approve or apply a plan.
 
 ## Known limitations
 
@@ -228,4 +245,4 @@ trace is the full record.
 The goal is real repositories: take a project that already has feature flags, strip them out,
 ask Flagpoint where they go, and compare. Before that it needs the parts not built here: a
 review step, applying an approved plan to a copy of the project, running its tests with the
-flag on and off in a sandbox, and a way to read a plan against the code.
+flag on and off in a sandbox.

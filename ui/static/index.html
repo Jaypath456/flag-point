@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flagpoint</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%236ea8fe'/%3E%3Cpath d='M5 13V3h7l-2 2.5L12 8H5' stroke='%230b0f14' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6"/><path d="M7 19V5h11l-3 3.5 3 3.5H7"/></svg>
+    <div class="brand-name">Flagpoint</div>
+  </div>
+  <label class="run-pick">
+    <span class="label">Run shown</span>
+    <select id="run-select"></select>
+  </label>
+  <nav class="tabs" role="tablist">
+    <button role="tab" class="tab" data-tab="run">Run</button>
+    <button role="tab" class="tab" data-tab="evidence">Evidence</button>
+    <button role="tab" class="tab" data-tab="plan">Plan</button>
+    <button role="tab" class="tab" data-tab="evaluation">Evaluation</button>
+    <button role="tab" class="tab" data-tab="guardrails">Guardrails</button>
+  </nav>
+</header>
+
+<main>
+  <div class="offline-banner" id="offline-banner" hidden>Offline mode replays scripted answers and does not measure accuracy.</div>
+
+  <section id="tab-run" class="tab-panel">
+    <div class="grid-top">
+      <aside class="card run-panel">
+        <div class="seg" id="mode-seg" role="radiogroup" aria-label="Mode">
+          <button type="button" data-mode="offline" class="active">Offline</button>
+          <button type="button" data-mode="live">Live</button>
+        </div>
+        <p class="mode-note" id="mode-note"></p>
+        <form id="run-form">
+          <div class="field">
+            <span class="label">Offline examples</span>
+            <div class="presets" id="presets"></div>
+          </div>
+          <label class="field">
+            <span class="label">Project</span>
+            <select id="project"></select>
+          </label>
+          <label class="field">
+            <span class="label">Feature</span>
+            <input type="text" id="feature" autocomplete="off" spellcheck="false" placeholder="discount_codes">
+          </label>
+          <label class="field" id="scenario-field">
+            <span class="label">Scenario <span class="hint">offline only</span></span>
+            <select id="scenario"></select>
+          </label>
+          <label class="field">
+            <span class="label">Hint <span class="hint">optional</span></span>
+            <textarea id="hint" rows="2" spellcheck="false"></textarea>
+          </label>
+          <button type="submit" class="btn primary" id="start-btn">Start run</button>
+        </form>
+        <div class="console">
+          <div class="console-head"><span>Run output</span></div>
+          <div class="verdict mono" id="verdict" hidden></div>
+          <details id="output-details" hidden>
+            <summary>Command output</summary>
+            <pre class="mono" id="output"></pre>
+          </details>
+        </div>
+      </aside>
+
+      <div class="card graph-card">
+        <div class="card-head">
+          <div>
+            <h2>Workflow</h2>
+            <div class="hint" id="graph-status"></div>
+          </div>
+          <div class="meters">
+            <div class="meter" id="meter-model">
+              <div class="meter-label"><span>Model turns</span><span class="mono"></span></div>
+              <div class="cells"></div>
+            </div>
+            <div class="meter" id="meter-tool">
+              <div class="meter-label"><span>Tool calls</span><span class="mono"></span></div>
+              <div class="cells"></div>
+            </div>
+          </div>
+          <button type="button" class="btn" id="replay-btn">Replay</button>
+        </div>
+        <svg id="graph" viewBox="0 0 1130 490" role="img" aria-label="Workflow graph"></svg>
+        <div class="legend">
+          <span><i class="lg ok"></i>passed</span>
+          <span><i class="lg warn"></i>retried or limited</span>
+          <span><i class="lg bad"></i>refused, blocked or failed</span>
+          <span><i class="lg active"></i>current step</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card steps-card">
+      <div class="card-head"><h2>Steps</h2><span class="hint">Select a step to see its trace record.</span></div>
+      <ol class="timeline" id="steps"></ol>
+    </div>
+  </section>
+
+  <section id="tab-evidence" class="tab-panel" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2>Tool calls</h2>
+        <span class="hint">A trace stores evidence IDs, not tool output. The lines shown are read from the project files.</span>
+      </div>
+      <div id="evidence"></div>
+    </div>
+  </section>
+
+  <section id="tab-plan" class="tab-panel" hidden>
+    <div id="plan"></div>
+  </section>
+
+  <section id="tab-evaluation" class="tab-panel" hidden>
+    <div id="evaluation" class="ev-grid"></div>
+  </section>
+
+  <section id="tab-guardrails" class="tab-panel" hidden>
+    <div id="guardrails" class="ev-grid"></div>
+  </section>
+</main>
+
+<script src="/static/core.js" defer></script>
+<script src="/static/graph.js" defer></script>
+<script src="/static/evidence.js" defer></script>
+<script src="/static/plan.js" defer></script>
+<script src="/static/evaluation.js" defer></script>
+<script src="/static/guardrails.js" defer></script>
+<script src="/static/run.js" defer></script>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

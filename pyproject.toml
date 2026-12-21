@@ -25,7 +25,7 @@ flagpoint = "flagpoint.cli:main"
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "ui/tests"]
 pythonpath = ["."]  # for the evaluation package
 addopts = "-ra"
 

@@ -31,6 +31,9 @@ by code. The model returns one JSON object: a tool call or a final plan.
 
 ## Parts
 
+- **UI** (`ui/`): a local page over the command line and the traces, added after v1.1. It does not
+  change the agent; see "UI" in `README.md`.
+
 - **Project index** (`index.py`, `symbols.py`, `bindings.py`, `resolve.py`, `calls.py`):
   parses the files of one project with `ast`; nothing is imported or run. It records
   functions, imports, call sites with their enclosing `if` lines, and command tables such as
@@ -141,7 +144,7 @@ the model obeying it.
 
 ## Not built, and other differences from `plan.md`
 
-- No human review, apply, sandbox or web UI, and so none of the statuses that follow them.
+- No human review, apply or sandbox, and so none of the statuses that follow them.
   A run that passes ends at `awaiting_review`. `ApprovalRecord` in `schemas/run.py` is defined
   and unused, and the SQLite checkpoint package in `requirements.txt` is not used.
 - No `sandbox_eval.py`, `compare.py` or `gate.py`. Nothing reads `baseline.json` yet.
