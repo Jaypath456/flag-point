@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flagpoint"
+version = "0.1.0"
+description = "Finds where a feature flag belongs in a Python project and drafts a cited gate plan."
+requires-python = ">=3.13"
+dependencies = [
+    "langgraph>=1.2.20",
+    "langgraph-checkpoint-sqlite>=3.2.0",
+    "pydantic>=2.14.3",
+    "openai>=3.48.0",
+    "python-dotenv>=1.2.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9.2.0"]
+
+[project.scripts]
+flagpoint = "flagpoint.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+# Versions are pinned in requirements.txt, so `uv run` must not lock or sync.
+[tool.uv]
+managed = false
