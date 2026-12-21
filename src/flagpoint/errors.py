@@ -21,3 +21,11 @@ class UnknownProject(FlagpointError):
 
 class ChecksumMismatch(FlagpointError):
     """A project's files do not match the manifest."""
+
+
+class TransientLLMError(FlagpointError):
+    """The model call timed out, could not connect or hit a server-side error. Retryable."""
+
+
+class SchemaError(FlagpointError):
+    """A model reply is not exactly one valid JSON action."""

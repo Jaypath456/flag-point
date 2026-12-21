@@ -33,6 +33,16 @@ READ_TOOLS: Mapping[str, ToolSpec] = MappingProxyType({
 })
 
 
+def tool_catalog() -> str:
+    """One line per tool for the system prompt: name, arguments and description."""
+    lines = []
+    for name, spec in READ_TOOLS.items():
+        args = ", ".join(field if info.is_required() else f"{field}={info.default}"
+                         for field, info in spec.args_model.model_fields.items())
+        lines.append(f"- {name}({args}): {spec.description}")
+    return "\n".join(lines)
+
+
 def format_validation_error(error: ValidationError) -> str:
     """Error text for the model. Never echoes argument values or unexpected argument names."""
     parts = []

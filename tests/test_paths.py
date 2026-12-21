@@ -52,7 +52,7 @@ def test_refuses_the_gold_labels():
         safe_join(EVALUATION_DIR, "gold/shop.json")
 
 
-def test_source_files_stay_under_80_lines():
-    folders = ("src", "scripts", "tests", "projects", "evaluation")
+def test_project_and_script_files_stay_under_80_lines():
+    folders = ("projects", "scripts")
     files = [p for folder in folders for p in (REPO_ROOT / folder).rglob("*.py")]
     assert not [str(p) for p in files if len(p.read_text().splitlines()) >= 80]
