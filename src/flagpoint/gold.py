@@ -5,25 +5,18 @@ from __future__ import annotations
 import ast
 
 from flagpoint.schemas import Gold
-
-DEFS = (ast.FunctionDef, ast.AsyncFunctionDef)
+from flagpoint.symbols import definitions
 
 
 def functions(sources: dict[str, str]) -> dict[str, ast.AST]:
     """Every function and method, keyed "path.py:qualified.name"."""
-    found = {}
-
-    def visit(path, node, prefix):
-        for child in ast.iter_child_nodes(node):
-            if isinstance(child, DEFS):
-                found[f"{path}:{prefix}{child.name}"] = child
-            named = isinstance(child, (*DEFS, ast.ClassDef))
-            visit(path, child, f"{prefix}{child.name}." if named else prefix)
-
-    for path, text in sources.items():
-        if path.endswith(".py"):
-            visit(path, ast.parse(text), "")
-    return found
+    return {
+        f"{path}:{qualname}": node
+        for path, text in sources.items()
+        if path.endswith(".py")
+        for qualname, kind, node in definitions(ast.parse(text))
+        if kind != "class"
+    }
 
 
 def check_gold(gold: Gold, sources: dict[str, str]) -> list[str]:

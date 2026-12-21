@@ -38,3 +38,9 @@ def safe_join(root: Path, relative: str | Path) -> Path:
     if candidate.is_relative_to(GOLD_DIR.resolve()):
         raise PathViolation("access to evaluation/gold is forbidden")
     return candidate
+
+
+def is_test_path(relative: str) -> bool:
+    """Whether a project-relative path is test code (tests/, test_*.py or conftest.py)."""
+    parts = relative.split("/")
+    return "tests" in parts[:-1] or parts[-1] == "conftest.py" or parts[-1].startswith("test_")
