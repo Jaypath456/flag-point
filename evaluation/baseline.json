@@ -1,0 +1,4 @@
+{
+  "path": "evaluation/results/20261221T085456Z_v1.1_live_dev.json",
+  "note": "Reference for later comparisons, not the result: the earlier of two live dev runs of the frozen agent v1.1 (suite 1.0.0, 3 reps, Dec. 21, 2026). Picked after both runs had been seen; no rule was written to a file before either. The later run of the same code (20261221T090133Z_v1.1_live_dev.json) scored higher on several rows, so a later version could beat this file by run-to-run variation alone: compare with both. The held-out result is kept apart and is not a baseline."
+}
