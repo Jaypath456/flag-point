@@ -15,7 +15,6 @@ output/
 
 # OS files
 .DS_Store
-CLAUDE.md
 prompts.md
 prompts_tier1.md
 temp/
