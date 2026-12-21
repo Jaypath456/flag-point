@@ -17,7 +17,10 @@ SERVICE_LEVELS = {
 }
 
 
-def service_level(status: str) -> str | None:
+def service_level(status: str, disabled_tools: list[str] = []) -> str | None:
+    """A plan drafted while a read tool was switched off is PARTIAL, not FULL."""
+    if status == "awaiting_review" and disabled_tools:
+        return "PARTIAL"
     return SERVICE_LEVELS.get(status)
 
 
@@ -42,7 +45,7 @@ class Outcome:
 
     @property
     def level(self) -> str | None:
-        return service_level(self.status)
+        return service_level(self.status, self.state["disabled_tools"])
 
     @property
     def plan(self) -> GatePlan | None:
@@ -55,6 +58,8 @@ class Outcome:
             lines.append(f"Service level: {self.level}")
         if self.state["halt_reason"]:
             lines.append(self.state["halt_reason"])
+        if self.state["disabled_tools"]:
+            lines.append(f"Unavailable for this run: {', '.join(self.state['disabled_tools'])}")
         if self.status == "validation_failed":
             lines += [f"  - {error}" for error in self.state["validation_errors"]]
         if self.plan:

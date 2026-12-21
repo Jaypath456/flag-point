@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from uuid import uuid4
 
@@ -14,6 +14,7 @@ from flagpoint.errors import FlagpointError
 from flagpoint.fake_llm import ScriptedLLM
 from flagpoint.llm import GatewayLLM
 from flagpoint.outcome import Outcome
+from flagpoint.tools import READ_TOOLS
 from flagpoint.trace import TraceWriter
 from flagpoint.workflow_state import Context, Model, WorkflowState
 
@@ -51,25 +52,29 @@ def build_graph(ctx: Context):
     return graph.compile()
 
 
-def _initial_state(project: str, feature: str, hint: str | None, mode: str) -> WorkflowState:
+def _initial_state(project: str, feature: str, hint: str | None, mode: str,
+                   disabled: list[str]) -> WorkflowState:
     return WorkflowState(
         run_id=uuid4().hex, project=project, feature=feature, hint=hint, mode=mode,
         agent_version=AGENT_VERSION, messages=[], evidence_ledger={}, model_turns=0, tool_calls=0,
         draft=None, validation_errors=[], status="running", halt_reason=None, approval=None,
         steps=[], action=None, route="scope", calls={}, model_retry=0, repairs=0,
-        empty_replies=0, tools_closed=False)
+        empty_replies=0, tools_closed=False, disabled_tools=disabled)
 
 
 def run_agent(project: str, feature: str, hint: str | None = None, *, mode: str = "offline",
               llm: Model | None = None, budget: AgentBudget = V1_BUDGET,
-              trace_dir: Path | None = None,
+              trace_dir: Path | None = None, disabled_tools: Sequence[str] = (),
               progress: Callable[[str], None] | None = None) -> Outcome:
     """Investigate one feature of one project. Failures end with a status and a trace.
 
     Without `llm`, offline mode uses the scripted model and live mode the gateway. The
-    gateway settings are read only when a model turn is about to be made.
+    gateway settings are read only when a model turn is about to be made. A tool named in
+    `disabled_tools` answers that it is unavailable, and lowers the service level.
     """
-    state = _initial_state(project, feature, hint, mode)
+    if unknown := set(disabled_tools) - set(READ_TOOLS):
+        raise ValueError(f"not read tools: {sorted(unknown)}")
+    state = _initial_state(project, feature, hint, mode, sorted(disabled_tools))
     trace = TraceWriter((trace_dir or paths.LOGS_DIR) / f"{state['run_id']}.jsonl",
                         state["run_id"], mode, budget, progress)
 

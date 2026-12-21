@@ -26,6 +26,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # for the evaluation package
 addopts = "-ra"
 
 # Versions are pinned in requirements.txt, so `uv run` must not lock or sync.

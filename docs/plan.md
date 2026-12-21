@@ -199,6 +199,7 @@ Tier 2 is the review step alone. Tier 3 adds apply and the sandbox.
 | Status | Level |
 |---|---|
 | `awaiting_review` (the plan passed validation and reachability; in Tier 1 the run ends here) | FULL |
+| `awaiting_review` with a read tool switched off for the run | PARTIAL |
 | `verified` (applied, both test runs pass) | FULL |
 | `tests_failed` (applied, a test run fails) | PARTIAL |
 | `rejected`, `review_expired`, `apply_blocked`, `sandbox_unavailable` | level of the draft |
@@ -221,7 +222,8 @@ once those exist. The UI's live graph (later) reads this file.
   - an inconclusive case (a feature that does not exist);
   - refusal cases;
   - an injection case;
-  - a disabled-tool case.
+  - a disabled-tool case: `inspect_symbol` is switched off for the run and answers that
+    it is unavailable. A plan that still passes is labelled PARTIAL.
 - `evaluation/gold/*.json` holds the gold category per function, written by hand
   together with the project.
 - The held-out project (`notes`) is written and labelled with the others, then not run
@@ -252,7 +254,9 @@ once those exist. The UI's live graph (later) reads this file.
   bootstrap between two result files) and `evaluation/gate.py` (regression gate). They
   need an applied plan or a second agent version.
 
-The harness runs with review off and does not run the sandbox.
+The harness runs with review off and does not run the sandbox. The held-out suite runs only
+against a live model and needs `--final`. A second run is refused unless `--again` is given,
+and its result file records that it was a repeat. An attempt that stops half way counts.
 
 ## 13. Web UI (later)
 

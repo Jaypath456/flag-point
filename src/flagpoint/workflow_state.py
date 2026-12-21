@@ -24,6 +24,7 @@ class WorkflowState(RunState):
     repairs: int
     empty_replies: int  # consecutive empty model replies
     tools_closed: bool
+    disabled_tools: list[str]  # read tools switched off for this run
 
 
 @dataclass

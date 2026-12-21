@@ -64,6 +64,12 @@ def run_call(ctx: Context, s: WorkflowState, node: str, tool: str, args: dict) -
         ctx.trace.event(node, "reused", s, tool=tool, args=args)
         _reply(ctx, s, s["calls"][key])
         return None
+    if tool in s["disabled_tools"]:  # counted as an attempt; nothing is read
+        s["tool_calls"] += 1
+        s["calls"][key] = ToolResult(tool=tool, ok=False, error="unavailable for this run")
+        _reply(ctx, s, s["calls"][key])
+        ctx.trace.event(node, "unavailable", s, tool=tool, args=args)
+        return None
     for retried in (False, True):
         s["tool_calls"] += 1
         started = time.perf_counter()

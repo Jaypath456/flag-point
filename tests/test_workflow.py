@@ -210,3 +210,19 @@ def test_an_unexpected_error_still_ends_with_a_status_and_a_trace(tmp_path, monk
 def test_covered_entries_alone_are_not_a_plan(tmp_path):
     outcome = run(tmp_path, Replies(final(covered=COVERED)))
     assert outcome.status == "validation_failed"
+
+
+def test_a_switched_off_tool_answers_unavailable_and_lowers_the_level(tmp_path):
+    outcome = run(tmp_path, feature="order_history", disabled_tools=["inspect_symbol"])
+    assert (outcome.status, outcome.level) == ("awaiting_review", "PARTIAL")
+    unavailable = [r for r in records(outcome) if r["outcome"] == "unavailable"]
+    assert [r["tool"] for r in unavailable] == ["inspect_symbol"]
+    assert not outcome.plan.shared  # its source was never shown
+    assert records(outcome)[-1]["level"] == "PARTIAL"
+    assert "Unavailable for this run: inspect_symbol" in outcome.render()
+
+
+def test_only_a_read_tool_can_be_switched_off(tmp_path):
+    with pytest.raises(ValueError, match="not read tools"):
+        run(tmp_path, disabled_tools=["write_file"])
+    assert list(tmp_path.iterdir()) == []

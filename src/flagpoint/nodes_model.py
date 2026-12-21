@@ -131,8 +131,8 @@ def partial_plan(s: WorkflowState) -> GatePlan:
 
 def finish(ctx: Context, s: WorkflowState) -> dict:
     draft = partial_plan(s) if s["status"] == "budget_exceeded" else s["draft"]
-    ctx.trace.event("finish", s["status"], s, level=service_level(s["status"]),
-                    reason=s["halt_reason"], evidence_count=len(s["evidence_ledger"]),
+    ctx.trace.event("finish", s["status"], s, level=service_level(s["status"], s["disabled_tools"]),
+                    reason=s["halt_reason"], disabled_tools=s["disabled_tools"], evidence_count=len(s["evidence_ledger"]),
                     plan=draft.model_dump(mode="json") if draft else None,
                     plan_sha256=plan_sha256(draft) if draft else None)
     return {"draft": draft, "route": "end"}
