@@ -35,6 +35,7 @@ def markdown(result: dict) -> str:
               "|---|---|---|---|---|"]
     lines += [f"| {r['label']} | {_limit(r)} | {_cell(r['submitted'])} | {r['verdict']} | "
               f"{_cell(r['validated'])} |" for r in s["targets"]]
+    lines += ["", f"Runs naming a function that does not exist (no target): {_cell(s['bad_id'])}."]
     lines += ["", "| Category | Precision, submitted | Recall, submitted | Precision, validated "
               "| Recall, validated |", "|---|---|---|---|---|"]
     lines += [f"| {name} | " + " | ".join(

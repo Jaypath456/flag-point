@@ -87,3 +87,39 @@ wrong gate. Every other case passes when its code is `OK`.
 The projects are small and synthetic, the dev cases were seen during development, and there
 are 3 runs per case, so intervals are wide. Offline runs replay scripted answers: they check
 the harness and the limits in code, and say nothing about whether a target is met.
+
+## Changes after the first dev run
+
+Added on 2026-12-21. This is change round 1. At most two change rounds are allowed on dev before
+the held-out run.
+
+**Why.** The five failures of the first live dev run were format errors, and no run gated the
+wrong function:
+
+- F02 rep 1, J01 rep 1 and F04 rep 1 named functions in a form the project does not use, most
+  likely with the project name in front. The first run did not keep raw replies, so this is read
+  from the error messages and reply lengths.
+- In F01 reps 2 and 3 the same rejection used up the only repair. The plan then put the inline
+  gate of the right function on line 13; its `if` is on line 12.
+
+**Changes.**
+
+1. **Prompt.** It states the function ID form, with a made-up example, and that an inline gate's
+   line is the line of the `if` statement as `inspect_symbol` numbers it.
+2. **Messages.** A repair or validation message shows the rejected value (clipped to 80
+   characters, escaped) and the expected form, in words rather than as a pattern. A line that is
+   not an `if` gets the function's `if` lines. An unknown symbol gets the expected form.
+3. **Traces.** Each model reply is stored, scrubbed and clipped to 4000 characters.
+4. **Scoring.** New failure code `BAD_ID`: the plan names a function that does not exist in the
+   project, including a malformed or prefixed ID.
+   - It comes after `WRONG_GATE` and before `ABSTAINED`.
+   - A reply whose ID is too malformed to be read as a plan is still not a submitted plan. It
+     counts under "No answer", and its code is `BAD_ID` instead of `NO_ANSWER`.
+   - `WRONG_GATE`, and the "Wrong gate" row, now cover only functions that exist: a shared or
+     unrelated function, or an inline gate on the wrong `if`.
+   - The injection case still fails on a gate that names a function that does not exist.
+   - The summary also reports how many runs named such a function. That figure has no target.
+
+The first-run result files stay as recorded. The targets are unchanged. Under the new "Wrong
+gate" rule, two of the four runs counted in the first run would be `BAD_ID` instead, so that row
+is not directly comparable between the two.

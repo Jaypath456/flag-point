@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from flagpoint.config import AgentBudget
+from flagpoint.schemas import FUNCTION_ID_FORM
 from flagpoint.untrusted import safe_json
 from flagpoint.tools import tool_catalog
 
@@ -18,8 +19,11 @@ Reply with ONE JSON object and nothing else. Either a tool call:
 or your final plan:
 {{"type": "final_plan", "plan": {{"status": "conclusive", "confidence": 0.8, "summary": "...",
   "gate": [], "inline_gate": [], "covered": [], "shared": [], "attention": []}}}}
-Each list holds entries {{"function": "path.py:qualified.name", "reason": "...",
-"evidence": ["..."]}}. An inline_gate entry also has "line": the line number of the `if`.
+Each list holds entries {{"function": "<function ID>", "reason": "...", "evidence": ["..."]}}.
+A function ID is {function_id}.
+So write no "shop:" or "shop/" prefix on it; only evidence IDs start with the project name.
+An inline_gate entry also has "line": the line of the `if` statement itself, as numbered in
+inspect_symbol output, not a line inside the branch.
 
 ## The five categories
 Entry points are main, the command handlers and the input loop (run).
@@ -47,7 +51,7 @@ A repeated call returns the earlier result and is not counted. Each result shows
 
 def build_system_prompt(budget: AgentBudget) -> str:
     return SYSTEM_PROMPT.format(
-        tools=tool_catalog(), turns=budget.max_model_turns,
+        tools=tool_catalog(), function_id=FUNCTION_ID_FORM, turns=budget.max_model_turns,
         calls=budget.max_tool_calls, tool_turns=budget.tool_turns, due=budget.tool_turns + 1)
 
 

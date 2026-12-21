@@ -121,6 +121,12 @@ def _mean(values: list) -> float | None:
     return round(statistics.mean(values), 2) if values else None
 
 
+def _named_bad_id(run: dict) -> bool:
+    """The submitted plan, or a reply too malformed to be one, named a missing function."""
+    found = run["submitted"]
+    return bool(found["bad_ids"]) or (not found["has_plan"] and run.get("bad_id_reply", False))
+
+
 def summarize(runs: list[dict], suite: str) -> dict:
     plans = [r for r in runs if r["kind"] != "refusal"]
     model_runs = [r for r in runs if r["model_turns"]]
@@ -130,6 +136,7 @@ def summarize(runs: list[dict], suite: str) -> dict:
                   "submitted": sum(r["submitted"]["has_plan"] for r in plans),
                   "passed_validation": sum(r["validated"]["has_plan"] for r in plans)},
         "targets": target_rows(runs, suite),
+        "bad_id": rate(sum(map(_named_bad_id, plans)), len(plans)),  # reported, no target
         "categories": _categories(runs),
         "features": _features(runs),
         "codes": dict(sorted(Counter(r["code"] for r in runs).items())),

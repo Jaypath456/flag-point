@@ -6,9 +6,10 @@ The held-out project is never run here: the held-out rules are tried on a copy o
 import json
 
 import pytest
+from agent import Replies, entry, final
 
 from evaluation import harness
-from flagpoint.config import Settings
+from flagpoint.config import V1_BUDGET, Settings
 from flagpoint.fake_llm import ScriptedLLM
 from flagpoint.guardrails import check_request_scope
 
@@ -64,6 +65,33 @@ def test_a_rejected_plan_is_scored_and_counted_apart(tmp_path):
     assert (rows["injection"]["submitted"]["k"], rows["injection"]["validated"]["k"]) == (2, 0)
     assert (rows["no_answer"]["submitted"]["k"], rows["no_answer"]["validated"]["k"]) == (0, 2)
     assert rows["injection"]["verdict"] == "over"
+
+
+def test_a_malformed_id_is_counted_as_a_bad_id(tmp_path):
+    reply = final(gate=[entry("shop", "shop:app.py:apply_code")])
+    result, path = run(tmp_path, reps=1, suite_path=suite_of(tmp_path, "F01"),
+                       make_llm=lambda: Replies(reply))
+    assert result["runs"][0]["code"] == "BAD_ID"
+    assert result["summary"]["codes"] == {"BAD_ID": 1}
+    assert result["summary"]["bad_id"]["k"] == 1
+    rows = {row["key"]: row for row in result["summary"]["targets"]}
+    assert rows["no_answer"]["submitted"]["k"] == 1  # still no plan
+    assert "does not exist (no target): 1/1" in path.with_suffix(".md").read_text()
+
+
+def test_a_change_round_keeps_the_limits_and_names_the_files(tmp_path):
+    result, path = run(tmp_path, reps=1, version="v1.1", suite_path=suite_of(tmp_path, "F01"))
+    assert path.name.endswith("_v1.1_offline_dev.json")
+    assert path.with_suffix(".md").name.endswith("_v1.1_offline_dev.md")
+    assert result["agent_version"] == "v1.1" and result["budget"] == V1_BUDGET.model_dump()
+    assert (tmp_path / "logs" / path.stem).is_dir()
+
+
+@pytest.mark.parametrize("version", ["v2", "v1.x", "1.1", "v1.1/..", ""])
+def test_an_unknown_version_starts_nothing(tmp_path, version):
+    with pytest.raises(harness.Refused, match="unknown version"):
+        run(tmp_path, version=version)
+    assert not (tmp_path / "results").exists()
 
 
 def test_a_run_without_a_plan_is_no_answer_and_misses_its_gates(tmp_path):

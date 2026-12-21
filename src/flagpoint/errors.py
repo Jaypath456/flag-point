@@ -29,3 +29,7 @@ class TransientLLMError(FlagpointError):
 
 class SchemaError(FlagpointError):
     """A model reply is not exactly one valid JSON action."""
+
+    def __init__(self, message: str, bad_id: bool = False) -> None:
+        super().__init__(message)
+        self.bad_id = bad_id  # a plan was refused because a function ID was malformed

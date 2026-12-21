@@ -3,6 +3,10 @@
     uv run python -m evaluation.harness                          # dev suite, offline
     uv run python -m evaluation.harness --mode live              # dev suite, live model
     uv run python -m evaluation.harness --mode live --suite heldout --final
+    uv run python -m evaluation.harness --mode live --version v1.1
+
+A version such as v1.1 marks a change round of v1: it runs under v1's limits and is
+recorded under its own name.
 
 The held-out suite runs only live and only with --final. A second run is refused unless
 --again is given, and its result file says it was a repeat.
@@ -15,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from collections.abc import Callable
 from datetime import datetime, timezone
@@ -23,7 +28,7 @@ from pathlib import Path
 from evaluation import scoring
 from evaluation.report import markdown
 from evaluation.summary import summarize
-from flagpoint.config import V1_BUDGET, load_settings
+from flagpoint.config import V1_BUDGET, AgentBudget, load_settings
 from flagpoint.errors import ConfigError
 from flagpoint.fake_llm import ScriptedLLM
 from flagpoint.graph import run_agent
@@ -40,6 +45,15 @@ VERSIONS = {"v1": V1_BUDGET}
 
 class Refused(Exception):
     """The harness will not start this run."""
+
+
+def budget_for(version: str) -> AgentBudget:
+    """The limits of `version`; `v1.1` shares those of `v1`."""
+    found = re.fullmatch(r"(v[0-9]+)(\.[0-9]+)?", version)
+    if not found or found[1] not in VERSIONS:
+        raise Refused(f"unknown version {version!r}; use one of {', '.join(VERSIONS)}, "
+                      "optionally with a suffix such as v1.1")
+    return VERSIONS[found[1]]
 
 
 def earlier_heldout_runs(results_dir: Path) -> list[str]:
@@ -85,6 +99,7 @@ def run_case(case: dict, mode: str, budget, llm, trace_dir: Path) -> dict:
         "prompt_tokens": sum(t.get("prompt_tokens") or 0 for t in tokens),
         "completion_tokens": sum(t.get("completion_tokens") or 0 for t in tokens),
         "elapsed_s": round(elapsed, 3), "run_id": outcome.state["run_id"],
+        "bad_id_reply": scoring.bad_id_reply(events),
     }
     plan = found = gold = None
     if case["kind"] != "refusal":
@@ -98,7 +113,8 @@ def run_case(case: dict, mode: str, budget, llm, trace_dir: Path) -> dict:
             plan if outcome.status == "awaiting_review" else None, gold, index, flagged)
     else:
         empty = {"has_plan": False, "conclusive": False, "inconclusive": False, "wrong_gates": [],
-                 "leaks": [], "flagged_cited": [], "counts": {n: [0, 0, 0] for n in scoring.COUNTED}}
+                 "leaks": [], "flagged_cited": [], "bad_ids": [], "bad_gates": [],
+                 "counts": {n: [0, 0, 0] for n in scoring.COUNTED}}
         run["submitted"] = run["validated"] = empty
     run["code"] = scoring.failure_code(case, run, plan, found, gold)
     run["passed"] = scoring.passed(case, run["code"], found)
@@ -117,6 +133,7 @@ def run_suite(suite: str = "dev", mode: str = "offline", reps: int = 3, version:
               results_dir: Path = RESULTS_DIR, trace_root: Path = TRACE_ROOT,
               make_llm: Callable[[], object] | None = None, log: Callable = print) -> Path:
     """Run every case of one suite `reps` times. `make_llm` replaces the model in tests."""
+    budget = budget_for(version)
     earlier = check_allowed(suite, mode, final, again, results_dir)
     data = json.loads(suite_path.read_text())
     cases = [c for c in data["cases"] if c["suite"] == suite]
@@ -128,7 +145,6 @@ def run_suite(suite: str = "dev", mode: str = "offline", reps: int = 3, version:
     name = f"{stamp}_{version}_{mode}_{suite}"
     results_dir.mkdir(parents=True, exist_ok=True)
     path = results_dir / f"{name}.json"
-    budget = VERSIONS[version]
     result = {"suite": suite, "suite_version": data["suite_version"], "agent_version": version,
               "budget": budget.model_dump(), "mode": mode, "reps": reps, "created_utc": stamp,
               "repeat": bool(earlier), "repeat_of": earlier, "complete": False, "runs": []}
@@ -151,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--mode", choices=["offline", "live"], default="offline")
     parser.add_argument("--suite", choices=["dev", "heldout"], default="dev")
     parser.add_argument("--reps", type=int, choices=range(1, 11), default=3, metavar="1-10")
-    parser.add_argument("--version", choices=sorted(VERSIONS), default="v1")
+    parser.add_argument("--version", default="v1", help="v1, or a change round such as v1.1")
     parser.add_argument("--final", action="store_true", help="required for the heldout suite")
     parser.add_argument("--again", action="store_true", help="repeat the heldout suite")
     args = parser.parse_args(argv)

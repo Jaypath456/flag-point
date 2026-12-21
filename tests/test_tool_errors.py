@@ -3,6 +3,7 @@
 import pytest
 
 from flagpoint.index import build_index, load_index
+from flagpoint.schemas import FUNCTION_ID_FORM
 from flagpoint.tools import READ_TOOLS, run_tool
 
 TWINS = """
@@ -47,6 +48,7 @@ def test_bad_arguments_are_refused_without_echoing_them(tool, args):
 @pytest.mark.parametrize("tool", ["inspect_symbol", "find_references"])
 def test_unknown_and_ambiguous_symbols(tool):
     unknown = run_tool(load_index("shop"), tool, {"symbol": "no_such_thing"})
-    assert not unknown.ok and unknown.error == "unknown symbol"
+    assert not unknown.ok and unknown.error.startswith("unknown symbol; expected ")
+    assert FUNCTION_ID_FORM in unknown.error
     ambiguous = run_tool(build_index("x", {"a.py": TWINS}), tool, {"symbol": "go"})
     assert ambiguous.error == "ambiguous symbol; use one of: a.py:A.go, a.py:B.go"

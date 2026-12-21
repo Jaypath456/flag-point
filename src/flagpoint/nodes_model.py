@@ -51,7 +51,7 @@ def model(ctx: Context, s: WorkflowState) -> dict:
     except Exception:  # the message could quote the key, so it is dropped
         record("unexpected_failure")
         return stop("model_failed", "Unexpected model failure.")
-    record("replied", tokens=getattr(ctx.llm, "last_usage", None), reply_chars=len(raw))
+    record("replied", tokens=getattr(ctx.llm, "last_usage", None), reply_chars=len(raw), reply=raw)
     s["model_retry"] = 0
     return _read_reply(ctx, s, raw)
 
@@ -65,7 +65,7 @@ def _read_reply(ctx: Context, s: WorkflowState, raw: str) -> dict:
     try:
         action = parse_action(raw)
     except SchemaError as error:
-        ctx.trace.event("model", "invalid_action", s, error=str(error))
+        ctx.trace.event("model", "invalid_action", s, error=str(error), bad_id=error.bad_id)
         if s["repairs"]:
             return stop("validation_failed", "The repair was not a readable plan.")
         if looks_like_plan(raw):

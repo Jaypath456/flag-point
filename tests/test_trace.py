@@ -1,5 +1,7 @@
 """One record per step, with counters, and no secrets."""
 
+import json
+
 from agent import GOOD, Replies, records, run
 
 from flagpoint.config import V1_BUDGET
@@ -46,3 +48,19 @@ def test_progress_never_shows_project_text():
               "evidence_count": 3, "flagged": ["x:L:a.py:1"], "model_turns": 0,
               "max_model_turns": 8, "tool_calls": 2, "max_tool_calls": 6}
     assert format_progress(record) == "[tool 2/6] search_code query='q': ok, 3 evidence"
+
+
+def test_each_model_step_keeps_its_raw_reply(tmp_path):
+    unreadable = 'Here: {"type": "final_plan", "plan": {}}'
+    found = [r for r in records(run(tmp_path, Replies(unreadable, GOOD))) if r["node"] == "model"]
+    assert [r["reply"] for r in found if r["outcome"] == "replied"] == [unreadable, GOOD]
+
+
+def test_a_stored_reply_is_scrubbed_and_has_its_own_limit(tmp_path):
+    trace = TraceWriter(tmp_path / "t.jsonl", "run", "live", V1_BUDGET)
+    trace.add_secret("gateway-key-123")
+    trace.event("model", "replied", {"model_turns": 1, "tool_calls": 0},
+                reply="gateway-key-123 sk-live99 " + "a" * 5000)
+    trace.close()
+    reply = json.loads((tmp_path / "t.jsonl").read_text())["reply"]
+    assert "gateway-key-123" not in reply and "sk-live99" not in reply and len(reply) == 4000

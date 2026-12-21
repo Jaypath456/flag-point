@@ -11,6 +11,10 @@ from pydantic import Field, field_validator
 from flagpoint.schemas.base import Contract
 
 FunctionId = Annotated[str, Field(pattern=r"^[\w/-]+\.py:\w+(\.\w+)*$", max_length=200)]
+# The pattern in words, for the prompt and for every message that rejects an ID.
+FUNCTION_ID_FORM = ("the path relative to the project root, a colon, then the function name "
+                    "(Class.method for a method), never the project name, such as "
+                    "handlers.py:save_item")
 EvidenceIds = Annotated[list[str], Field(min_length=1, max_length=10)]
 
 

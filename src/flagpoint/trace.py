@@ -1,4 +1,7 @@
-"""One JSONL record per step in logs/<run_id>.jsonl, with secrets scrubbed."""
+"""One JSONL record per step in logs/<run_id>.jsonl, with secrets scrubbed.
+
+A model step also keeps the raw reply, so a rejected plan can be read afterwards.
+"""
 
 from __future__ import annotations
 
@@ -13,6 +16,7 @@ from flagpoint.config import AgentBudget
 from flagpoint.progress import format_progress
 
 MAX_STRING_CHARS = 2000
+MAX_REPLY_CHARS = 4000
 MAX_ITEMS = 60
 REDACTED = "[REDACTED]"
 _SECRET_TEXT = re.compile(r"(?i)\bbearer\s+\S+|\bsk-[\w-]+")
@@ -32,11 +36,11 @@ class TraceWriter:
         if secret:
             self.secrets += (secret,)
 
-    def clean(self, value: Any) -> Any:
+    def clean(self, value: Any, limit: int = MAX_STRING_CHARS) -> Any:
         if isinstance(value, str):
             for secret in self.secrets:
                 value = value.replace(secret, REDACTED)
-            return _SECRET_TEXT.sub(REDACTED, value)[:MAX_STRING_CHARS]
+            return _SECRET_TEXT.sub(REDACTED, value)[:limit]
         if isinstance(value, dict):
             return {str(self.clean(str(k)))[:80]:
                     REDACTED if _SECRET_KEY.search(str(k)) else self.clean(v)
@@ -46,7 +50,7 @@ class TraceWriter:
         return value
 
     def event(self, node: str, outcome: str, state: dict, *, latency_ms: float | None = None,
-              tokens: dict | None = None, **details: Any) -> None:
+              tokens: dict | None = None, reply: str | None = None, **details: Any) -> None:
         record = self.clean(dict(
             run_id=self.run_id, mode=self.mode, node=node, outcome=outcome,
             timestamp=datetime.now(timezone.utc).isoformat(), tokens=tokens,
@@ -54,6 +58,8 @@ class TraceWriter:
             model_turns=state["model_turns"], max_model_turns=self.budget.max_model_turns,
             tool_calls=state["tool_calls"], max_tool_calls=self.budget.max_tool_calls,
             **details))
+        if reply is not None:  # scrubbed like every string, with its own length limit
+            record["reply"] = self.clean(reply, MAX_REPLY_CHARS)
         self._stream.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
         self._stream.flush()
         if self.progress is not None and (line := format_progress(record)):

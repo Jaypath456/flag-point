@@ -7,6 +7,7 @@ import pytest
 from flagpoint.actions import MAX_ERROR_CHARS
 from flagpoint.errors import SchemaError
 from flagpoint.llm import parse_action
+from flagpoint.schemas import FUNCTION_ID_FORM
 
 CALL = {"type": "tool_call", "tool": "inspect_symbol", "args": {"symbol": "a.py:f"}}
 ENTRY = {"function": "a.py:f", "reason": "r", "evidence": ["x:F:a.py:f"]}
@@ -59,10 +60,32 @@ def test_says_what_is_wrong(raw, message):
         parse_action(raw)
 
 
-def test_the_error_is_bounded_and_does_not_repeat_values():
+def error_for(raw):
     with pytest.raises(SchemaError) as error:
-        parse_action(json.dumps({**CALL, "tool": "secret-value" * 50}))
-    assert "secret-value" not in str(error.value)
-    with pytest.raises(SchemaError) as error:
-        parse_action(json.dumps({**CALL, **{f"extra_{n}": 1 for n in range(200)}}))
-    assert len(str(error.value)) <= MAX_ERROR_CHARS
+        parse_action(raw)
+    return error.value
+
+
+def test_a_malformed_function_id_is_shown_with_the_form_in_words():
+    error = error_for(plan(gate=[{**ENTRY, "function": "shop:app.py:history"}]))
+    text = str(error)
+    assert "gate.0.function: 'shop:app.py:history' is not a function ID" in text
+    assert text.endswith(f"A function ID is {FUNCTION_ID_FORM}")
+    assert "pattern" not in text and "\\w" not in text and error.bad_id
+
+
+def test_other_errors_show_the_value_and_are_not_bad_ids():
+    error = error_for(plan(confidence=1.5))
+    assert "less than or equal to 1, got 1.5" in str(error) and not error.bad_id
+    missing = str(error_for(plan(inline_gate=[ENTRY])))
+    assert missing.endswith("inline_gate.0.line: Field required")  # there is no value to show
+
+
+def test_the_error_is_bounded_and_each_value_is_clipped_and_escaped():
+    text = str(error_for(json.dumps({**CALL, "tool": "\n" + "v" * 500})))
+    assert "\n" not in text and "\\n" in text and "v" * 81 not in text
+    many = [{**ENTRY, "function": f"shop:{'x' * 190}{n}"} for n in range(60)]
+    text = str(error_for(plan(gate=many)))
+    assert len(text) <= MAX_ERROR_CHARS and text.endswith(FUNCTION_ID_FORM)
+    extra = json.dumps({**CALL, **{f"extra_{n}": 1 for n in range(200)}})
+    assert len(str(error_for(extra))) <= MAX_ERROR_CHARS

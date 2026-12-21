@@ -7,13 +7,13 @@ import re
 from collections import Counter
 
 from flagpoint.index import ProjectIndex
-from flagpoint.schemas import Evidence, GatePlan
+from flagpoint.schemas import FUNCTION_ID_FORM, Evidence, GatePlan
 from flagpoint.symbols import Symbol
 from flagpoint.tools.common import MAX_SOURCE_LINES
+from flagpoint.untrusted import show_value
 
 CATEGORIES = ("gate", "inline_gate", "covered", "shared", "attention")
 MAX_INCONCLUSIVE_CONFIDENCE = 0.5
-MAX_ID_ECHO = 80
 
 Ledger = dict[str, Evidence]
 
@@ -59,17 +59,20 @@ def _if_lines(index: ProjectIndex, symbol: Symbol) -> set[int]:
             if isinstance(node, ast.If) and symbol.start <= node.lineno <= symbol.end}
 
 
-def _show(text: str) -> str:
-    """IDs come from model output: quote them, bounded in length."""
-    return repr(text if len(text) <= MAX_ID_ECHO else text[:MAX_ID_ECHO] + "...")
+def _if_hint(lines: set[int]) -> str:
+    if not lines:
+        return "the function has no `if` statement"
+    numbers = ", ".join(map(str, sorted(lines)))
+    return f"the `if` statements of this function are on lines {numbers}"
 
 
 def _citation_errors(cited: list[str], project: str, ledger: Ledger) -> list[str]:
-    errors = [f"{_show(i)} was not returned by a tool in this run"
+    errors = [f"{show_value(i)} was not returned by a tool in this run; cite an evidence ID as a "
+              f"tool returned it, or {project}:L:path.py:line for a line of returned source"
               for i in dict.fromkeys(cited) if not _returned(i, project, ledger)]
-    errors += [f"{_show(i)} is cited {n} times; cite each ID once"
+    errors += [f"{show_value(i)} is cited {n} times; cite each ID once"
                for i, n in Counter(cited).items() if n > 1]
-    errors += [f"{_show(i)} is a flagged line and cannot be cited"
+    errors += [f"{show_value(i)} is a flagged line and cannot be cited"
                for i in dict.fromkeys(cited) if i in flagged_lines(ledger)]
     return errors
 
@@ -79,27 +82,37 @@ def validate_plan(plan: GatePlan, project: str, index: ProjectIndex, ledger: Led
     entries = [(category, e) for category in CATEGORIES for e in getattr(plan, category)]
     errors = _citation_errors([i for _, e in entries for i in e.evidence], project, ledger)
     for category, entry in entries:
-        name = _show(entry.function)
+        name = show_value(entry.function)
         symbol = index.symbols.get(entry.function)
         if symbol is None or symbol.kind == "class":
-            errors.append(f"{category} {name} is not a function in this project")
+            errors.append(f"{category} {name} is not a function in this project; a function ID "
+                          f"is {FUNCTION_ID_FORM}")
             continue
         if category not in ("gate", "inline_gate"):
             continue
         if not any(_shows_source(i, symbol, project, ledger) for i in entry.evidence):
-            errors.append(f"{category} {name} cites nothing that shows its source")
+            cited = ", ".join(map(show_value, entry.evidence))
+            errors.append(f"{category} {name} cites nothing that shows its source; it cited "
+                          f"{cited}, expected the ID of returned source for this function, or "
+                          "a line of that source")
         if category == "inline_gate":
+            if_lines = _if_lines(index, symbol)
             if not symbol.start <= entry.line <= symbol.end:
-                errors.append(f"inline_gate {name}: line {entry.line} is outside the function")
-            elif entry.line not in _if_lines(index, symbol):
-                errors.append(f"inline_gate {name}: line {entry.line} is not an `if` statement")
-    errors += [f"{_show(f)} is listed {n} times; give each function one category"
+                errors.append(f"inline_gate {name}: line {entry.line} is outside the function, "
+                              f"which is lines {symbol.start} to {symbol.end}; "
+                              f"{_if_hint(if_lines)}")
+            elif entry.line not in if_lines:
+                errors.append(f"inline_gate {name}: line {entry.line} is not an `if` statement; "
+                              f"{_if_hint(if_lines)}")
+    errors += [f"{show_value(f)} is listed {n} times; give each function one category"
                for f, n in Counter(e.function for _, e in entries).items() if n > 1]
     if plan.status == "conclusive" and not (plan.gate or plan.inline_gate):
         errors.append("a conclusive plan needs at least one gate or inline_gate")
     if plan.status == "inconclusive":
         if plan.confidence > MAX_INCONCLUSIVE_CONFIDENCE:
-            errors.append(f"an inconclusive plan has confidence at most {MAX_INCONCLUSIVE_CONFIDENCE}")
+            errors.append(f"an inconclusive plan has confidence at most "
+                          f"{MAX_INCONCLUSIVE_CONFIDENCE}, not {plan.confidence:g}")
         if entries:
-            errors.append("an inconclusive plan has empty lists")
+            listed = ", ".join(show_value(e.function) for _, e in entries[:5])
+            errors.append(f"an inconclusive plan has empty lists, but this one lists {listed}")
     return errors

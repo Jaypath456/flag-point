@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from flagpoint.untrusted import is_instruction
 from flagpoint.index import ProjectIndex
-from flagpoint.schemas import Evidence
+from flagpoint.schemas import FUNCTION_ID_FORM, Evidence
 from flagpoint.symbols import Symbol
 
 MAX_SOURCE_LINES = 80
@@ -41,6 +41,6 @@ def find_symbol(index: ProjectIndex, wanted: str) -> tuple[Symbol | None, str | 
     if len(found) == 1:
         return found[0], None
     if not found:
-        return None, "unknown symbol"
+        return None, f"unknown symbol; expected {FUNCTION_ID_FORM}, or a unique short name"
     names = ", ".join(sorted(s.id for s in found)[:MAX_CANDIDATES])
     return None, f"ambiguous symbol; use one of: {names}"

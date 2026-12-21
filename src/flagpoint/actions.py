@@ -7,9 +7,10 @@ import json
 from pydantic import TypeAdapter, ValidationError
 
 from flagpoint.errors import SchemaError
-from flagpoint.schemas import FinalPlanAction, ModelAction, ToolCallAction
+from flagpoint.schemas import FUNCTION_ID_FORM, FinalPlanAction, ModelAction, ToolCallAction
+from flagpoint.untrusted import show_value
 
-MAX_ERROR_CHARS = 600
+MAX_ERROR_CHARS = 1500
 _ACTION = TypeAdapter(ModelAction)
 
 
@@ -32,6 +33,16 @@ def looks_like_plan(raw: str) -> bool:
     return len(objects) == 1 and objects[0].get("type") == "final_plan"
 
 
+def _problem(error: dict) -> str:
+    """One schema error: where it is, the rejected value and what was expected."""
+    where = ".".join(map(str, error["loc"])) or "action"
+    if error["type"] == "string_pattern_mismatch":  # only function IDs have a pattern
+        return f"{where}: {show_value(error['input'])} is not a function ID"
+    if error["type"] == "missing" or isinstance(error["input"], dict):
+        return f"{where}: {error['msg']}"  # there is no single value to show
+    return f"{where}: {error['msg']}, got {show_value(error['input'])}"
+
+
 def parse_action(raw: str) -> ToolCallAction | FinalPlanAction:
     """Turn a reply into one action, or raise SchemaError saying what is wrong with it."""
     if not raw.strip():
@@ -42,7 +53,9 @@ def parse_action(raw: str) -> ToolCallAction | FinalPlanAction:
     try:
         return _ACTION.validate_python(objects[0])
     except ValidationError as error:
-        problems = "; ".join(
-            f"{'.'.join(map(str, e['loc'])) or 'action'}: {e['msg']}"
-            for e in error.errors(include_input=False, include_url=False))
-        raise SchemaError(f"not a valid action: {problems}"[:MAX_ERROR_CHARS]) from None
+        found = error.errors(include_url=False)
+        bad_id = any(e["type"] == "string_pattern_mismatch" for e in found)
+        form = f". A function ID is {FUNCTION_ID_FORM}" if bad_id else ""
+        problems = f"not a valid action: {'; '.join(map(_problem, found))}"
+        message = problems[: MAX_ERROR_CHARS - len(form)] + form  # the form is never cut off
+        raise SchemaError(message, bad_id) from None
