@@ -31,6 +31,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+html { scrollbar-gutter: stable; }
 body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 18px; line-height: 1.45; }
 .mono { font-family: var(--mono); font-size: 0.9em; }
 .hint { color: var(--muted); font-size: 15px; font-weight: 400; }
@@ -44,7 +45,7 @@ button, select, textarea, input { font: inherit; color: inherit; }
 .topbar {
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
-  padding: 12px 28px; background: rgba(10, 14, 19, 0.95); border-bottom: 1px solid var(--border);
+  padding: 12px 28px; background: var(--bg); border-bottom: 1px solid var(--border);
 }
 .brand { display: flex; align-items: center; gap: 12px; }
 .logo { width: 34px; height: 34px; }
@@ -60,13 +61,20 @@ button, select, textarea, input { font: inherit; color: inherit; }
 .tab.active { background: var(--panel-3); color: var(--text); box-shadow: inset 0 0 0 1px var(--border-strong); }
 main { padding: 20px 28px 48px; max-width: 2000px; margin: 0 auto; }
 .offline-banner { border: 1px dashed var(--warn); color: var(--warn); background: var(--warn-soft); border-radius: 8px; padding: 10px 14px; margin-bottom: var(--gap); font-weight: 600; }
+.offline-banner.blank { visibility: hidden; }
+/* Keeps the scroll position, and so the workflow, in place while the steps fill in again. */
+#tab-run { min-height: 100vh; }
 
 /* cards and forms */
 .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; min-width: 0; }
 .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
 .empty { color: var(--muted); padding: 24px 4px; }
 .grid-top { display: grid; grid-template-columns: minmax(340px, 400px) 1fr; gap: var(--gap); align-items: start; }
-@media (max-width: 1150px) { .grid-top { grid-template-columns: 1fr; } }
+@media (max-width: 1150px) {
+  .grid-top { grid-template-columns: 1fr; }
+  /* One column: the form is above the workflow, so its output area must not grow. */
+  .console { height: 140px; overflow: auto; }
+}
 .steps-card { margin-top: var(--gap); }
 .ev-grid { display: grid; gap: var(--gap); }
 .run-panel { display: flex; flex-direction: column; gap: 14px; }
@@ -98,23 +106,19 @@ pre { margin: 6px 0; background: var(--bg); border: 1px solid var(--border); bor
 
 /* result */
 .run-main { display: grid; gap: var(--gap); min-width: 0; }
-.result-card h2 { font-size: 24px; }
-.result-meta { display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: center; color: var(--muted); }
+.result-meta { display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: center; color: var(--muted); margin-top: 8px; }
 .result-card p { margin: 10px 0; overflow-wrap: anywhere; }
+.result-card ul { overflow-wrap: anywhere; }
+.summary { margin-top: 12px; }
+.summary p { margin-top: 2px; }
+.headline { font-weight: 600; }
 .repair-line { border-left: 3px solid var(--warn); background: var(--warn-soft); border-radius: 0 8px 8px 0; padding: 8px 12px; }
-.not-accepted { color: var(--bad); font-weight: 600; }
-.group { border-top: 1px solid var(--border); padding: 12px 0 2px; }
-.group-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
-.entry { margin: 8px 0 10px; padding-left: 12px; border-left: 3px solid var(--c); }
-.entry b { overflow-wrap: anywhere; }
-.entry .code { margin: 6px 0; padding: 6px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.ids { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
-button.chip { cursor: pointer; background: var(--accent-soft); color: var(--accent); white-space: normal; text-align: left; overflow-wrap: anywhere; }
-button.chip:hover { border-color: var(--accent); }
-.call .target { outline: 2px solid var(--accent); }
 
 /* graph */
-.graph-card .card-head > div:first-child { flex: 1; }
+.graph-card .card-head > div:first-child { flex: 1; min-width: 0; }
+/* One line of fixed height and a fixed button width: the drawing below never shifts. */
+#graph-status { height: 1.45em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#replay-btn { min-width: 100px; }
 .meters { display: flex; gap: 20px; }
 .meter { width: 180px; }
 .meter-label { display: flex; justify-content: space-between; font-size: 15px; color: var(--muted); margin-bottom: 6px; }

@@ -18,8 +18,8 @@ function renderSteps() {
 }
 
 function renderRun(live) {
-  renderResult();
   renderGraph(S.graph, live);
+  renderResult(live);
   renderSteps();
   showOfflineBanner();
 }

@@ -34,7 +34,7 @@ def events(server, query: dict) -> dict:
             "steps": graphview.steps(records)[int(offset):],
             "graph": graphview.graph_view(records),
             "calls": evidence.tool_calls(server.projects_dir, records),
-            "result": resultview.result_view(server.projects_dir, records)}
+            "result": resultview.result_view(records)}
 
 
 def replay(server, query: dict) -> dict:
@@ -43,7 +43,7 @@ def replay(server, query: dict) -> dict:
     return {"run": query["run"], "steps": graphview.steps(records),
             "frames": [graphview.graph_view(records[:i + 1]) for i in range(len(records))],
             "calls": evidence.tool_calls(server.projects_dir, records),
-            "result": resultview.result_view(server.projects_dir, records)}
+            "result": resultview.result_view(records)}
 
 
 def plan(server, query: dict) -> dict:

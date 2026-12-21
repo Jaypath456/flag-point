@@ -92,5 +92,6 @@ function renderGraph(view, live) {
   if (view && view.status) status.push(view.status, view.level && `level ${view.level}`, view.reason);
   else if (live) status.push("running");
   else if (view) status.push("the trace ends before the run finished");
-  $("#graph-status").textContent = status.filter(Boolean).join(" · ");
+  const line = $("#graph-status");
+  line.textContent = line.title = status.filter(Boolean).join(" · ");
 }

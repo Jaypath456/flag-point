@@ -54,7 +54,9 @@ const statusTone = (status) => STATUS_TONE[status] || "bad";
 const chip = (text, tone) => h("span", { class: `chip ${tone || ""}` }, text);
 
 function showOfflineBanner() {
-  const runTab = ["run", "evidence", "plan"].includes(S.tab);
+  const banner = $("#offline-banner");
   const mode = (S.graph && S.graph.mode) || S.pending;
-  $("#offline-banner").hidden = !(runTab && mode === "offline");
+  banner.hidden = !["run", "evidence", "plan"].includes(S.tab);
+  // Its space is kept when it does not apply, so that nothing below it moves.
+  banner.classList.toggle("blank", mode !== "offline");
 }

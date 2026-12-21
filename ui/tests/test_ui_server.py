@@ -86,7 +86,7 @@ def test_a_started_run_can_be_followed_by_offset(start):
     status, found = client.get(f"/api/events?run={fake.run_id}&offset=14")
     assert (status, found["offset"], [s["index"] for s in found["steps"]]) == (200, 16, [14, 15])
     assert found["graph"]["finished"] and found["calls"]
-    assert found["result"]["heading"] == "Where the flag goes"
+    assert found["result"]["kind"] == "accepted"
     assert client.post(REQUEST)[0] == 409
     fake.release.set()
     job = client.wait()
@@ -192,7 +192,7 @@ def test_every_view_answers_and_no_settings_file_is_opened(start, root):
     assert {p["id"] for p in client.get("/api/options")[1]["projects"]} == manifest_ids()
     replayed = client.get(f"/api/replay?run={run_id}")[1]
     assert len(replayed["frames"]) == 21
-    assert replayed["result"]["heading"] == "No plan was accepted"
+    assert replayed["result"]["headline"] == "No plan was accepted"
 
 
 def test_the_page_says_what_offline_mode_is(start):

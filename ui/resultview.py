@@ -1,26 +1,17 @@
-"""The result of one finished run in plain words, for the card above the workflow.
+"""The result of one finished run in plain words, for the card below the workflow.
 
-Everything comes from the trace: the finish record for the status and the accepted plan,
-the earlier records for a plan that was not accepted and for the validator's messages. The
-only thing added is the source line an inline gate points at. Gold labels are never read.
+Everything comes from the trace: the finish record for the status and the accepted plan and
+the earlier records for the validator's messages. A field that an outcome does not show is
+empty here, so the page draws whatever is set. The plan's entries are in the Plan view.
 """
 
 from __future__ import annotations
 
-from pathlib import Path
+import re
 
-from ui import projects
-from ui.planview import CATEGORIES, plan_of
+from ui.planview import plan_of
 
-GROUPS = {
-    "gate": ("Gate", "Switch the feature off at the top of this function."),
-    "inline_gate": ("Inline gate", "Wrap this branch."),
-    "covered": ("Covered", "No change needed, because only gated code reaches it."),
-    "shared": ("Shared", "Other code uses it. Do not gate it."),
-    "attention": ("Attention", "Tests and values that touch the feature."),
-}
-HEADINGS = {
-    "accepted": "Where the flag goes",
+HEADLINES = {
     "inconclusive": "Could not decide",
     "validation_failed": "No plan was accepted",
     "refused": "Refused before any model call",
@@ -28,17 +19,51 @@ HEADINGS = {
     "halted": "Stopped: an unsafe request was blocked",
     "invalid_input": "The request was not valid",
 }
-OTHER_HEADING = "The run failed"
+OTHER_HEADLINE = "The run failed"
 HASH_CHARS = 12
+PROBLEM_CHARS = 160
+
+# A reply that did not fit the schema is one string: "not a valid action: path: what; path: what".
+ACTION_PREFIX = "not a valid action: "
+NEXT_PROBLEM = re.compile(r"; (?=(?:final_plan|tool_call|action)\b)")
+# Only a path at the start of a problem, so that a quoted value is never rewritten.
+FIELD_PATH = re.compile(r"(^|; )((?:final_plan|tool_call)(?:\.\w+)*)(?=:)")
 
 
-def _repair_line(events: list[dict], status: str) -> str | None:
-    repair = next((e for e in events if e["node"] == "repair"), None)
-    if repair is None:
-        return None
-    message = "; ".join(repair.get("errors") or []).rstrip(".")
+def _field(path: str) -> str:
+    """final_plan.plan.inline_gate.0.function -> inline gate 1, function"""
+    words: list[str] = []
+    for part in path.removeprefix("final_plan.").removeprefix("plan.").split("."):
+        if part.isdigit() and words:
+            words[-1] += f" {int(part) + 1}"
+        else:
+            words.append(part.replace("_", " "))
+    return ", ".join(words)
+
+
+def _plain(message: str) -> str:
+    text = message.removeprefix(ACTION_PREFIX)
+    text = FIELD_PATH.sub(lambda m: m[1] + _field(m[2]), text)
+    text = re.sub(r"(^| or )inline_gate\b", r"\1inline gate", text)
+    return text.replace(": Field required", ": missing").replace("`if`", "if").rstrip(".")
+
+
+def _first_problem(errors: list[str]) -> str:
+    first = errors[0] if errors else ""
+    if first.startswith(ACTION_PREFIX):
+        first = NEXT_PROBLEM.split(first)[0].split(". A function ID is ")[0]
+    return _plain(first)
+
+
+def _clip(text: str) -> str:
+    return text if len(text) <= PROBLEM_CHARS else text[: PROBLEM_CHARS - 1].rstrip() + "…"
+
+
+def _repair_line(first: str, status: str) -> str:
+    shown = _clip(first)
+    stop = "" if shown.endswith("…") else "."
     ending = "The repair fixed it." if status == "awaiting_review" else "The repair did not fix it."
-    return f"The first plan was rejected: {message}. {ending}"
+    return f"The first plan was rejected: {shown}{stop} {ending}"
 
 
 def _problems(events: list[dict]) -> list[str]:
@@ -54,54 +79,38 @@ def _problems(events: list[dict]) -> list[str]:
     return []
 
 
-def _source_line(projects_dir: Path, project: str, function: str, number) -> str | None:
-    text = projects.read_source(projects_dir, project, function.partition(":")[0])
-    lines = (text or "").splitlines()
-    return lines[number - 1].strip() if isinstance(number, int) and 1 <= number <= len(lines) else None
-
-
-def _groups(projects_dir: Path, project: str, plan: dict) -> list[dict]:
-    """The plan's own entries, in its order. A group with none stays, empty."""
-    groups = []
-    for category in CATEGORIES:
-        title, explanation = GROUPS[category]
-        entries = []
-        for found in plan.get(category) or []:
-            entry = {"function": found.get("function"), "reason": found.get("reason"),
-                     "evidence": found.get("evidence") or []}
-            if category == "inline_gate":
-                entry["line"] = found.get("line")
-                entry["source"] = _source_line(projects_dir, project,
-                                               str(entry["function"]), entry["line"])
-            entries.append(entry)
-        groups.append({"category": category, "title": title, "explanation": explanation,
-                       "entries": entries})
-    return groups
-
-
-def result_view(projects_dir: Path, events: list[dict]) -> dict | None:
+def result_view(events: list[dict]) -> dict | None:
     """None until the trace has its finish record."""
     if not events or events[-1]["node"] != "finish":
         return None
     finish = events[-1]
     status = finish["outcome"]
     scope = next((e for e in events if e["node"] == "scope"), {})
-    plan, accepted, digest = plan_of(events)
+    plan, _, digest = plan_of(events)
+    plan = plan or {}
     kind = status
     if status == "awaiting_review":
-        inconclusive = (plan or {}).get("status") == "inconclusive"
-        kind = "inconclusive" if inconclusive else "accepted"
-    view = {
-        "kind": kind, "heading": HEADINGS.get(kind, OTHER_HEADING), "status": status,
-        "level": finish.get("level"), "reason": finish.get("reason"), "rule": scope.get("rule"),
-        "confidence": plan.get("confidence") if plan else None,
-        "summary": plan.get("summary") if plan else None,
-        "accepted": accepted, "hash": digest[:HASH_CHARS] if digest else None,
-        "repair": _repair_line(events, status),
-        "problems": _problems(events) if status == "validation_failed" else [],
-        "groups": [],
+        kind = "inconclusive" if plan.get("status") == "inconclusive" else "accepted"
+    decided = kind in ("accepted", "inconclusive")
+    repaired = next((e for e in events if e["node"] == "repair"), None)
+    first = _first_problem(repaired.get("errors") or []) if repaired else None
+    repair = _repair_line(first, status) if repaired else None
+    problems = [_plain(p) for p in _problems(events)] if kind == "validation_failed" else []
+    # Drop the list only when the repair line already says all of it.
+    if repair and problems == [first] and _clip(first) == first:
+        problems = []
+    reason = finish.get("reason")
+    return {
+        "kind": kind,
+        "headline": None if kind == "accepted" else HEADLINES.get(kind, OTHER_HEADLINE),
+        "status": status,
+        "level": finish.get("level"),
+        "confidence": plan.get("confidence") if decided else None,
+        # An inconclusive plan gives its reason in the summary.
+        "summary": plan.get("summary") if decided else None,
+        "hash": digest[:HASH_CHARS] if kind == "accepted" and digest else None,
+        "rule": scope.get("rule") if kind == "refused" else None,
+        "reason": None if decided or kind in ("validation_failed", "budget_exceeded") else reason,
+        "repair": repair,
+        "problems": problems,
     }
-    # A partial plan is built by code and lists nothing, so it gets no groups.
-    if plan and kind in ("accepted", "validation_failed"):
-        view["groups"] = _groups(projects_dir, scope.get("project"), plan)
-    return view

@@ -202,8 +202,8 @@ uv run python -m ui.server
 ```
 
 Then open http://127.0.0.1:8770. `--port` picks another port; Ctrl+C stops it. When a run
-finishes, a Result card above the workflow says where the flag goes, as the plan states it, or
-why no plan was accepted; it reads only the trace and the project files.
+finishes, a Result card below the workflow says how it ended, with the plan's summary or why no
+plan was accepted; the Plan view shows each function and its code.
 
 - It listens on 127.0.0.1 only, uses the standard library, and loads nothing from elsewhere.
 - A run from the page is `uv run flagpoint run ...` in a subprocess, one at a time, stopped after
@@ -221,8 +221,10 @@ why no plan was accepted; it reads only the trace and the project files.
   were seen during development.
 - **Few runs.** 3 runs per case. The runs of a case send the same request to the same model,
   so they are not independent and the intervals are narrower than the evidence supports.
-- **One model**, and the result files do not record its name. Its output varies between runs:
-  two dev runs of the same frozen agent had 31/33 and 33/33 runs coded `OK`.
+- **One model.** The runs used the configured model `openai/gpt-oss-20b` through a
+  chat-completions gateway, as printed by `llm-check` before the runs; the result files do not
+  store it. Its output varies between runs: two dev runs of the same frozen agent had 31/33 and
+  33/33 runs coded `OK`.
 - **Little held-out evidence.** The held-out results are 6 runs on one new project.
 - **A wrong label in the held-out result files.** Their gate precision and recall rows say
   "4 dev features", although the rows cover the two `notes` features, `export_csv` and `tags`.
@@ -232,6 +234,9 @@ why no plan was accepted; it reads only the trace and the project files.
 - **Plans are incomplete.** Of the expected `shared` entries, the plans listed 0/9 in each
   v1.1 dev run and 0/9 on the held-out project. `covered` entries are often missing, and on
   dev so are `attention` entries.
+- **A plan's prose is not checked.** The summary and the reasons are the model's own words.
+  Only function names, lines, evidence IDs and call-graph claims are checked. A summary may, for
+  example, suggest a new flag mechanism when the project already has one.
 - **The checks test what a plan says, not what it leaves out.** A plan that omits a needed
   inline gate or a covered function can pass validation and the call-graph check.
 - **The call graph is static and simple.** It does not follow values, so "leak" means reachable
