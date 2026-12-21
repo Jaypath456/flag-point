@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from flagpoint.calls import Call
 from flagpoint.index import ProjectIndex
 from flagpoint.paths import is_test_path
 
@@ -18,8 +19,12 @@ def _calls(index: ProjectIndex):
     return (call for call in index.calls if not is_test_path(call.path))
 
 
+def calls_to(index: ProjectIndex, fn: str) -> list[Call]:
+    return [c for c in _calls(index) if function_for(index, c.target) == fn]
+
+
 def callers(index: ProjectIndex, fn: str) -> set[str]:
-    return {c.caller for c in _calls(index) if function_for(index, c.target) == fn}
+    return {c.caller for c in calls_to(index, fn)}
 
 
 def callees(index: ProjectIndex, fn: str) -> set[str]:

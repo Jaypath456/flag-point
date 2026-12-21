@@ -2,7 +2,7 @@
 
 from flagpoint.config import V1_BUDGET
 from flagpoint.errors import SchemaError
-from flagpoint.guardrails import wrap_untrusted
+from flagpoint.untrusted import wrap_untrusted
 from flagpoint.index import load_index
 from flagpoint.llm import parse_action
 from flagpoint.prompt import build_system_prompt, build_user_message

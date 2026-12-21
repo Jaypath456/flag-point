@@ -26,6 +26,12 @@ def _json_objects(text: str) -> list[dict]:
     return found
 
 
+def looks_like_plan(raw: str) -> bool:
+    """Whether a reply that failed to parse was meant as a final plan."""
+    objects = _json_objects(raw)
+    return len(objects) == 1 and objects[0].get("type") == "final_plan"
+
+
 def parse_action(raw: str) -> ToolCallAction | FinalPlanAction:
     """Turn a reply into one action, or raise SchemaError saying what is wrong with it."""
     if not raw.strip():

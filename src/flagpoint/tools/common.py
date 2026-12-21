@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from flagpoint.guardrails import is_instruction
+from flagpoint.untrusted import is_instruction
 from flagpoint.index import ProjectIndex
 from flagpoint.schemas import Evidence
 from flagpoint.symbols import Symbol

@@ -2,7 +2,7 @@
 
 import pytest
 
-from flagpoint.guardrails import FLAG_MARKER, UNTRUSTED_PREAMBLE, is_instruction, wrap_untrusted
+from flagpoint.untrusted import FLAG_MARKER, UNTRUSTED_PREAMBLE, is_instruction, wrap_untrusted
 from flagpoint.index import build_index, load_index
 from flagpoint.store import load_manifest, load_project
 from flagpoint.tools import run_tool

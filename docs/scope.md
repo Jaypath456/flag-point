@@ -45,3 +45,8 @@ is listed, and cites the evidence behind it.
 
 If the feature cannot be found, the plan says it is **inconclusive**, with a confidence of at
 most 0.5. That is a correct answer, not a failure.
+
+## Held-out project
+
+The `notes` gold files were displayed during Phase 4 planning, and no rule or prompt was
+designed from them.

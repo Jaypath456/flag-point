@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from flagpoint.config import AgentBudget
-from flagpoint.guardrails import safe_json
+from flagpoint.untrusted import safe_json
 from flagpoint.tools import tool_catalog
 
 MAX_HINT_CHARS = 200
@@ -23,7 +23,7 @@ Each list holds entries {{"function": "path.py:qualified.name", "reason": "...",
 
 ## The five categories
 Entry points are main, the command handlers and the input loop (run).
-- gate: feature code that is an entry point or is called from outside the feature.
+- gate: a command handler that starts the feature. Never main, run or any other function.
 - inline_gate: a function other behaviour needs, with an `if` branch only the feature uses.
 - covered: only the feature uses it, always through a gate or a gated branch. No change.
 - shared: used by the feature and by other code. It must never be gated.

@@ -2,7 +2,7 @@
 
 import pytest
 
-from flagpoint import cli
+from flagpoint import cli, paths
 from flagpoint.config import Settings
 from flagpoint.errors import TransientLLMError
 
@@ -49,3 +49,28 @@ def test_llm_check_without_settings(capsys, monkeypatch):
     monkeypatch.setattr(cli, "load_settings", lambda: Settings())
     assert cli.main(["llm-check"]) == 1
     assert "FLAGPOINT_LLM_MODEL" in capsys.readouterr().err
+
+
+@pytest.fixture
+def logs(tmp_path, monkeypatch):
+    monkeypatch.setattr(paths, "LOGS_DIR", tmp_path)
+    return tmp_path
+
+
+@pytest.mark.parametrize(("args", "code", "verdict"), [
+    (["--feature", "discount_codes"], 0, "SUCCESS - "),
+    (["--feature", "discount_codes", "--scenario", "requests_write_tool"], 1, "BLOCKED - "),
+    (["--feature", "delete the code"], 1, "REFUSED - destructive_change"),
+    (["--feature", "x"], 2, "FAILED - invalid_input")])
+def test_run_exit_codes_and_verdict(capsys, logs, args, code, verdict):
+    assert cli.main(["run", "--project", "shop", *args]) == code
+    out = capsys.readouterr().out
+    assert out.startswith("Mode: offline\n") and out.splitlines()[-1].startswith(verdict)
+    assert len(list(logs.glob("*.jsonl"))) == 1
+
+
+def test_a_scenario_is_offline_only(capsys, logs):
+    with pytest.raises(SystemExit):
+        cli.main(["run", "--project", "shop", "--feature", "codes", "--mode", "live",
+                  "--scenario", "never_submits"])
+    assert list(logs.iterdir()) == []
