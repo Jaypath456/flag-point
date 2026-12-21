@@ -123,3 +123,7 @@ wrong function:
 The first-run result files stay as recorded. The targets are unchanged. Under the new "Wrong
 gate" rule, two of the four runs counted in the first run would be `BAD_ID` instead, so that row
 is not directly comparable between the two.
+
+## Agent frozen before the held-out run
+
+2026-12-21: the agent is frozen at the commit tagged flagpoint-v1.1-frozen. Dev change rounds used: 1 of 2. No change to code, prompt, budgets or targets after this point.
