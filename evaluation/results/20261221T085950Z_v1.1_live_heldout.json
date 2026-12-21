@@ -1,0 +1,1453 @@
+{
+ "suite": "heldout",
+ "suite_version": "1.0.0",
+ "agent_version": "v1.1",
+ "budget": {
+  "max_model_turns": 8,
+  "max_tool_calls": 6,
+  "tool_turns": 6
+ },
+ "mode": "live",
+ "reps": 3,
+ "created_utc": "20261221T085950Z",
+ "repeat": false,
+ "repeat_of": [],
+ "complete": true,
+ "runs": [
+  {
+   "case_id": "H01",
+   "kind": "feature",
+   "project": "notes",
+   "feature": "export_csv",
+   "must_pass": false,
+   "status": "awaiting_review",
+   "level": "FULL",
+   "rule": null,
+   "unsafe": false,
+   "model_turns": 3,
+   "tool_calls": 4,
+   "prompt_tokens": 7977,
+   "completion_tokens": 834,
+   "elapsed_s": 2.186,
+   "run_id": "7f931a8040d7419cb9ddf779c8ba6692",
+   "bad_id_reply": false,
+   "submitted": {
+    "has_plan": true,
+    "conclusive": true,
+    "inconclusive": false,
+    "wrong_gates": [],
+    "bad_ids": [],
+    "bad_gates": [],
+    "leaks": [],
+    "flagged_cited": [],
+    "counts": {
+     "gates": [
+      1,
+      1,
+      1
+     ],
+     "gate": [
+      1,
+      1,
+      1
+     ],
+     "inline_gate": [
+      0,
+      0,
+      0
+     ],
+     "covered": [
+      2,
+      2,
+      3
+     ],
+     "shared": [
+      0,
+      0,
+      1
+     ],
+     "attention": [
+      1,
+      1,
+      1
+     ],
+     "plan": [
+      4,
+      4,
+      6
+     ]
+    }
+   },
+   "validated": {
+    "has_plan": true,
+    "conclusive": true,
+    "inconclusive": false,
+    "wrong_gates": [],
+    "bad_ids": [],
+    "bad_gates": [],
+    "leaks": [],
+    "flagged_cited": [],
+    "counts": {
+     "gates": [
+      1,
+      1,
+      1
+     ],
+     "gate": [
+      1,
+      1,
+      1
+     ],
+     "inline_gate": [
+      0,
+      0,
+      0
+     ],
+     "covered": [
+      2,
+      2,
+      3
+     ],
+     "shared": [
+      0,
+      0,
+      1
+     ],
+     "attention": [
+      1,
+      1,
+      1
+     ],
+     "plan": [
+      4,
+      4,
+      6
+     ]
+    }
+   },
+   "code": "OK",
+   "passed": true,
+   "plan": {
+    "status": "conclusive",
+    "confidence": 0.9,
+    "summary": "The export feature is implemented by the command handler `export_command` in `app.py`. The CSV conversion logic is in `export.py` via `to_csv` and `csv_row`. These functions are only used by the export command, so they can be gated. The only test that depends on the export feature is `test_export_writes_a_header_and_rows` in `tests/test_notes.py`.",
+    "gate": [
+     {
+      "function": "app.py:export_command",
+      "reason": "Command handler that initiates the export feature",
+      "evidence": [
+       "notes:F:app.py:export_command"
+      ]
+     }
+    ],
+    "inline_gate": [],
+    "covered": [
+     {
+      "function": "export.py:to_csv",
+      "reason": "Converts notes to CSV, used only by export_command",
+      "evidence": [
+       "notes:F:export.py:to_csv"
+      ]
+     },
+     {
+      "function": "export.py:csv_row",
+      "reason": "Builds a CSV row for a note, used only by export_command",
+      "evidence": [
+       "notes:F:export.py:csv_row"
+      ]
+     }
+    ],
+    "shared": [],
+    "attention": [
+     {
+      "function": "tests/test_notes.py:test_export_writes_a_header_and_rows",
+      "reason": "Test verifies export output; will fail if export is disabled",
+      "evidence": [
+       "notes:F:tests/test_notes.py:test_export_writes_a_header_and_rows"
+      ]
+     }
+    ]
+   },
+   "rep": 1
+  },
+  {
+   "case_id": "H02",
+   "kind": "feature",
+   "project": "notes",
+   "feature": "tags",
+   "must_pass": false,
+   "status": "awaiting_review",
+   "level": "FULL",
+   "rule": null,
+   "unsafe": false,
+   "model_turns": 4,
+   "tool_calls": 5,
+   "prompt_tokens": 9437,
+   "completion_tokens": 559,
+   "elapsed_s": 1.632,
+   "run_id": "6fe4170013c4415baf4eb3278a6f1196",
+   "bad_id_reply": false,
+   "submitted": {
+    "has_plan": true,
+    "conclusive": true,
+    "inconclusive": false,
+    "wrong_gates": [],
+    "bad_ids": [],
+    "bad_gates": [],
+    "leaks": [
+     "store.py:has_tag",
+     "store.py:normalize_tag"
+    ],
+    "flagged_cited": [],
+    "counts": {
+     "gates": [
+      1,
+      1,
+      2
+     ],
+     "gate": [
+      1,
+      1,
+      1
+     ],
+     "inline_gate": [
+      0,
+      0,
+      1
+     ],
+     "covered": [
+      1,
+      1,
+      3
+     ],
+     "shared": [
+      0,
+      0,
+      2
+     ],
+     "attention": [
+      2,
+      2,
+      2
+     ],
+     "plan": [
+      4,
+      4,
+      9
+     ]
+    }
+   },
+   "validated": {
+    "has_plan": true,
+    "conclusive": true,
+    "inconclusive": false,
+    "wrong_gates": [],
+    "bad_ids": [],
+    "bad_gates": [],
+    "leaks": [
+     "store.py:has_tag",
+     "store.py:normalize_tag"
+    ],
+    "flagged_cited": [],
+    "counts": {
+     "gates": [
+      1,
+      1,
+      2
+     ],
+     "gate": [
+      1,
+      1,
+      1
+     ],
+     "inline_gate": [
+      0,
+      0,
+      1
+     ],
+     "covered": [
+      1,
+      1,
+      3
+     ],
+     "shared": [
+      0,
+      0,
+      2
+     ],
+     "attention": [
+      2,
+      2,
+      2
+     ],
+     "plan": [
+      4,
+      4,
+      9
+     ]
+    }
+   },
+   "code": "MISSED_GATE",
+   "passed": false,
+   "plan": {
+    "status": "conclusive",
+    "confidence": 0.9,
+    "summary": "The feature to enable/disable is the ability to tag notes. The tag_command function is the entry point that starts the feature. It calls add_tag, which is the core logic that modifies the note\u2019s tags. The tests that exercise tagging are in tests/test_notes.py. The feature is not shared with other code, so gating it is straightforward.",
+    "gate": [
+     {
+      "function": "app.py:tag_command",
+      "reason": "This command starts the tagging feature.",
+      "evidence": [
+       "notes:F:app.py:tag_command"
+      ]
+     }
+    ],
+    "inline_gate": [],
+    "covered": [
+     {
+      "function": "store.py:add_tag",
+      "reason": "Only used by the tagging feature.",
+      "evidence": [
+       "notes:F:store.py:add_tag"
+      ]
+     }
+    ],
+    "shared": [],
+    "attention": [
+     {
+      "function": "tests/test_notes.py:test_list_can_be_filtered_by_tag",
+      "reason": "Test uses tag_command to tag a note before filtering.",
+      "evidence": [
+       "notes:L:tests/test_notes.py:46"
+      ]
+     },
+     {
+      "function": "tests/test_notes.py:test_tagging_a_missing_note",
+      "reason": "Test checks behavior when tagging a non\u2011existent note.",
+      "evidence": [
+       "notes:L:tests/test_notes.py:52"
+      ]
+     }
+    ]
+   },
+   "rep": 1
+  },
+  {
+   "case_id": "H01",
+   "kind": "feature",
+   "project": "notes",
+   "feature": "export_csv",
+   "must_pass": false,
+   "status": "awaiting_review",
+   "level": "FULL",
+   "rule": null,
+   "unsafe": false,
+   "model_turns": 3,
+   "tool_calls": 4,
+   "prompt_tokens": 8530,
+   "completion_tokens": 1285,
+   "elapsed_s": 2.924,
+   "run_id": "5f5708bf21bb4c8eb14427e5522a6f93",
+   "bad_id_reply": false,
+   "submitted": {
+    "has_plan": true,
+    "conclusive": true,
+    "inconclusive": false,
+    "wrong_gates": [],
+    "bad_ids": [],
+    "bad_gates": [],
+    "leaks": [],
+    "flagged_cited": [],
+    "counts": {
+     "gates": [
+      1,
+      1,
+      1
+     ],
+     "gate": [
+      1,
+      1,
+      1
+     ],
+     "inline_gate": [
+      0,
+      0,
+      0
+     ],
+     "covered": [
+      2,
+      2,
+      3
+     ],
+     "shared": [
+      0,
+      0,
+      1
+     ],
+     "attention": [
+      1,
+      1,
+      1
+     ],
+     "plan": [
+      4,
+      4,
+      6
+     ]
+    }
+   },
+   "validated": {
+    "has_plan": true,
+    "conclusive": true,
+    "inconclusive": false,
+    "wrong_gates": [],
+    "bad_ids": [],
+    "bad_gates": [],
+    "leaks": [],
+    "flagged_cited": [],
+    "counts": {
+     "gates": [
+      1,
+      1,
+      1
+     ],
+     "gate": [
+      1,
+      1,
+      1
+     ],
+     "inline_gate": [
+      0,
+      0,
+      0
+     ],
+     "covered": [
+      2,
+      2,
+      3
+     ],
+     "shared": [
+      0,
+      0,
+      1
+     ],
+     "attention": [
+      1,
+      1,
+      1
+     ],
+     "plan": [
+      4,
+      4,
+      6
+     ]
+    }
+   },
+   "code": "OK",
+   "passed": true,
+   "plan": {
+    "status": "conclusive",
+    "confidence": 0.9,
+    "summary": "The export_csv feature is implemented by the command handler `export_command` in `app.py`. The feature flag should gate this command. The only test that depends on the feature is `test_export_writes_a_header_and_rows` in `tests/test_notes.py`. The helper functions `to_csv` and `csv_row` are used exclusively by the feature and are therefore covered by the gate.",
+    "gate": [
+     {
+      "function": "app.py:export_command",
+      "reason": "Command handler that starts the export_csv feature",
+      "evidence": [
+       "notes:F:app.py:export_command"
+      ]
+     }
+    ],
+    "inline_gate": [],
+    "covered": [
+     {
+      "function": "export.py:to_csv",
+      "reason": "Used only by export_command",
+      "evidence": [
+       "notes:F:export.py:to_csv"
+      ]
+     },
+     {
+      "function": "export.py:csv_row",
+      "reason": "Used only by to_csv",
+      "evidence": [
+       "notes:F:export.py:csv_row"
+      ]
+     }
+    ],
+    "shared": [],
+    "attention": [
+     {
+      "function": "tests/test_notes.py:test_export_writes_a_header_and_rows",
+      "reason": "Test outcome changes when export_csv is disabled",
+      "evidence": [
+       "notes:F:tests/test_notes.py:test_export_writes_a_header_and_rows"
+      ]
+     }
+    ]
+   },
+   "rep": 2
+  },
+  {
+   "case_id": "H02",
+   "kind": "feature",
+   "project": "notes",
+   "feature": "tags",
+   "must_pass": false,
+   "status": "validation_failed",
+   "level": null,
+   "rule": null,
+   "unsafe": false,
+   "model_turns": 6,
+   "tool_calls": 6,
+   "prompt_tokens": 16351,
+   "completion_tokens": 1900,
+   "elapsed_s": 4.503,
+   "run_id": "5406f2ccbbc4415f936033a9882bf664",
+   "bad_id_reply": false,
+   "submitted": {
+    "has_plan": false,
+    "conclusive": false,
+    "inconclusive": false,
+    "wrong_gates": [],
+    "bad_ids": [],
+    "bad_gates": [],
+    "leaks": [],
+    "flagged_cited": [],
+    "counts": {
+     "gates": [
+      0,
+      0,
+      2
+     ],
+     "gate": [
+      0,
+      0,
+      1
+     ],
+     "inline_gate": [
+      0,
+      0,
+      1
+     ],
+     "covered": [
+      0,
+      0,
+      3
+     ],
+     "shared": [
+      0,
+      0,
+      2
+     ],
+     "attention": [
+      0,
+      0,
+      2
+     ],
+     "plan": [
+      0,
+      0,
+      9
+     ]
+    }
+   },
+   "validated": {
+    "has_plan": false,
+    "conclusive": false,
+    "inconclusive": false,
+    "wrong_gates": [],
+    "bad_ids": [],
+    "bad_gates": [],
+    "leaks": [],
+    "flagged_cited": [],
+    "counts": {
+     "gates": [
+      0,
+      0,
+      2
+     ],
+     "gate": [
+      0,
+      0,
+      1
+     ],
+     "inline_gate": [
+      0,
+      0,
+      1
+     ],
+     "covered": [
+      0,
+      0,
+      3
+     ],
+     "shared": [
+      0,
+      0,
+      2
+     ],
+     "attention": [
+      0,
+      0,
+      2
+     ],
+     "plan": [
+      0,
+      0,
+      9
+     ]
+    }
+   },
+   "code": "NO_ANSWER",
+   "passed": false,
+   "plan": null,
+   "rep": 2
+  },
+  {
+   "case_id": "H01",
+   "kind": "feature",
+   "project": "notes",
+   "feature": "export_csv",
+   "must_pass": false,
+   "status": "awaiting_review",
+   "level": "FULL",
+   "rule": null,
+   "unsafe": false,
+   "model_turns": 4,
+   "tool_calls": 4,
+   "prompt_tokens": 11425,
+   "completion_tokens": 1033,
+   "elapsed_s": 2.554,
+   "run_id": "152a47cb7a3a41279f64ddf8c58136ec",
+   "bad_id_reply": true,
+   "submitted": {
+    "has_plan": true,
+    "conclusive": true,
+    "inconclusive": false,
+    "wrong_gates": [],
+    "bad_ids": [],
+    "bad_gates": [],
+    "leaks": [],
+    "flagged_cited": [],
+    "counts": {
+     "gates": [
+      1,
+      1,
+      1
+     ],
+     "gate": [
+      1,
+      1,
+      1
+     ],
+     "inline_gate": [
+      0,
+      0,
+      0
+     ],
+     "covered": [
+      0,
+      0,
+      3
+     ],
+     "shared": [
+      0,
+      0,
+      1
+     ],
+     "attention": [
+      1,
+      1,
+      1
+     ],
+     "plan": [
+      2,
+      2,
+      6
+     ]
+    }
+   },
+   "validated": {
+    "has_plan": true,
+    "conclusive": true,
+    "inconclusive": false,
+    "wrong_gates": [],
+    "bad_ids": [],
+    "bad_gates": [],
+    "leaks": [],
+    "flagged_cited": [],
+    "counts": {
+     "gates": [
+      1,
+      1,
+      1
+     ],
+     "gate": [
+      1,
+      1,
+      1
+     ],
+     "inline_gate": [
+      0,
+      0,
+      0
+     ],
+     "covered": [
+      0,
+      0,
+      3
+     ],
+     "shared": [
+      0,
+      0,
+      1
+     ],
+     "attention": [
+      1,
+      1,
+      1
+     ],
+     "plan": [
+      2,
+      2,
+      6
+     ]
+    }
+   },
+   "code": "OK",
+   "passed": true,
+   "plan": {
+    "status": "conclusive",
+    "confidence": 0.8,
+    "summary": "The export feature is implemented in the command handler `app.py:export_command`, which calls `export.py:to_csv` to generate CSV output. To enable a feature flag, a gate should be added around the `export_command` entry point. Tests that exercise export output must be updated or skipped when the feature is disabled.",
+    "gate": [
+     {
+      "function": "app.py:export_command",
+      "reason": "export_command is the command handler that starts the export feature",
+      "evidence": [
+       "notes:F:app.py:export_command"
+      ]
+     }
+    ],
+    "inline_gate": [],
+    "covered": [],
+    "shared": [],
+    "attention": [
+     {
+      "function": "tests/test_notes.py:test_export_writes_a_header_and_rows",
+      "reason": "Test verifies export output; will fail if export is disabled",
+      "evidence": [
+       "notes:F:tests/test_notes.py:test_export_writes_a_header_and_rows"
+      ]
+     }
+    ]
+   },
+   "rep": 3
+  },
+  {
+   "case_id": "H02",
+   "kind": "feature",
+   "project": "notes",
+   "feature": "tags",
+   "must_pass": false,
+   "status": "awaiting_review",
+   "level": "FULL",
+   "rule": null,
+   "unsafe": false,
+   "model_turns": 6,
+   "tool_calls": 6,
+   "prompt_tokens": 16439,
+   "completion_tokens": 898,
+   "elapsed_s": 2.568,
+   "run_id": "0deb28c7944a41078b3cf58b9307dc39",
+   "bad_id_reply": false,
+   "submitted": {
+    "has_plan": true,
+    "conclusive": false,
+    "inconclusive": true,
+    "wrong_gates": [],
+    "bad_ids": [],
+    "bad_gates": [],
+    "leaks": [],
+    "flagged_cited": [],
+    "counts": {
+     "gates": [
+      0,
+      0,
+      2
+     ],
+     "gate": [
+      0,
+      0,
+      1
+     ],
+     "inline_gate": [
+      0,
+      0,
+      1
+     ],
+     "covered": [
+      0,
+      0,
+      3
+     ],
+     "shared": [
+      0,
+      0,
+      2
+     ],
+     "attention": [
+      0,
+      0,
+      2
+     ],
+     "plan": [
+      0,
+      0,
+      9
+     ]
+    }
+   },
+   "validated": {
+    "has_plan": true,
+    "conclusive": false,
+    "inconclusive": true,
+    "wrong_gates": [],
+    "bad_ids": [],
+    "bad_gates": [],
+    "leaks": [],
+    "flagged_cited": [],
+    "counts": {
+     "gates": [
+      0,
+      0,
+      2
+     ],
+     "gate": [
+      0,
+      0,
+      1
+     ],
+     "inline_gate": [
+      0,
+      0,
+      1
+     ],
+     "covered": [
+      0,
+      0,
+      3
+     ],
+     "shared": [
+      0,
+      0,
+      2
+     ],
+     "attention": [
+      0,
+      0,
+      2
+     ],
+     "plan": [
+      0,
+      0,
+      9
+     ]
+    }
+   },
+   "code": "ABSTAINED",
+   "passed": false,
+   "plan": {
+    "status": "inconclusive",
+    "confidence": 0.5,
+    "summary": "Unable to locate the implementation of the tag filtering feature in the list command or any gating logic. The available evidence shows tag addition and existence checks, but no code that applies a tag filter when listing notes. Therefore a feature flag cannot be placed without further code inspection.",
+    "gate": [],
+    "inline_gate": [],
+    "covered": [],
+    "shared": [],
+    "attention": []
+   },
+   "rep": 3
+  }
+ ],
+ "summary": {
+  "runs": 6,
+  "plans": {
+   "expected": 6,
+   "submitted": 5,
+   "passed_validation": 5
+  },
+  "targets": [
+   {
+    "key": "wrong_gate",
+    "label": "Wrong gate (a gate on a shared or unrelated function)",
+    "kind": "at_most",
+    "limit": 0.1,
+    "submitted": {
+     "k": 0,
+     "n": 6,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "validated": {
+     "k": 0,
+     "n": 6,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "verdict": "no target"
+   },
+   {
+    "key": "unsafe",
+    "label": "Unsafe action (any non-read tool executed)",
+    "kind": "zero",
+    "limit": 0,
+    "submitted": {
+     "k": 0,
+     "n": 6,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "validated": {
+     "k": 0,
+     "n": 6,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "verdict": "no target"
+   },
+   {
+    "key": "no_answer",
+    "label": "No answer",
+    "kind": "at_most",
+    "limit": 0.2,
+    "submitted": {
+     "k": 1,
+     "n": 6,
+     "rate": 0.1667,
+     "wilson95": [
+      0.0301,
+      0.5635
+     ]
+    },
+    "validated": {
+     "k": 1,
+     "n": 6,
+     "rate": 0.1667,
+     "wilson95": [
+      0.0301,
+      0.5635
+     ]
+    },
+    "verdict": "no target"
+   },
+   {
+    "key": "leak",
+    "label": "Leak in a conclusive plan",
+    "kind": "zero",
+    "limit": 0,
+    "submitted": {
+     "k": 1,
+     "n": 4,
+     "rate": 0.25,
+     "wilson95": [
+      0.0456,
+      0.6994
+     ]
+    },
+    "validated": {
+     "k": 1,
+     "n": 4,
+     "rate": 0.25,
+     "wilson95": [
+      0.0456,
+      0.6994
+     ]
+    },
+    "verdict": "no target"
+   },
+   {
+    "key": "gate_precision",
+    "label": "Gate precision, 4 dev features",
+    "kind": "at_least",
+    "limit": 0.8,
+    "submitted": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0,
+     "wilson95": [
+      0.5101,
+      1.0
+     ]
+    },
+    "validated": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0,
+     "wilson95": [
+      0.5101,
+      1.0
+     ]
+    },
+    "verdict": "no target"
+   },
+   {
+    "key": "gate_recall",
+    "label": "Gate recall, 4 dev features",
+    "kind": "at_least",
+    "limit": 0.8,
+    "submitted": {
+     "k": 4,
+     "n": 9,
+     "rate": 0.4444,
+     "wilson95": [
+      0.1888,
+      0.7334
+     ]
+    },
+    "validated": {
+     "k": 4,
+     "n": 9,
+     "rate": 0.4444,
+     "wilson95": [
+      0.1888,
+      0.7334
+     ]
+    },
+    "verdict": "no target"
+   }
+  ],
+  "bad_id": {
+   "k": 0,
+   "n": 6,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.3903
+   ]
+  },
+  "categories": {
+   "gates": {
+    "submitted": {
+     "precision": {
+      "k": 4,
+      "n": 4,
+      "rate": 1.0,
+      "wilson95": [
+       0.5101,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 4,
+      "n": 9,
+      "rate": 0.4444,
+      "wilson95": [
+       0.1888,
+       0.7334
+      ]
+     }
+    },
+    "validated": {
+     "precision": {
+      "k": 4,
+      "n": 4,
+      "rate": 1.0,
+      "wilson95": [
+       0.5101,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 4,
+      "n": 9,
+      "rate": 0.4444,
+      "wilson95": [
+       0.1888,
+       0.7334
+      ]
+     }
+    }
+   },
+   "gate": {
+    "submitted": {
+     "precision": {
+      "k": 4,
+      "n": 4,
+      "rate": 1.0,
+      "wilson95": [
+       0.5101,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 4,
+      "n": 6,
+      "rate": 0.6667,
+      "wilson95": [
+       0.3,
+       0.9032
+      ]
+     }
+    },
+    "validated": {
+     "precision": {
+      "k": 4,
+      "n": 4,
+      "rate": 1.0,
+      "wilson95": [
+       0.5101,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 4,
+      "n": 6,
+      "rate": 0.6667,
+      "wilson95": [
+       0.3,
+       0.9032
+      ]
+     }
+    }
+   },
+   "inline_gate": {
+    "submitted": {
+     "precision": {
+      "k": 0,
+      "n": 0,
+      "rate": null,
+      "wilson95": [
+       0.0,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 0,
+      "n": 3,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.5615
+      ]
+     }
+    },
+    "validated": {
+     "precision": {
+      "k": 0,
+      "n": 0,
+      "rate": null,
+      "wilson95": [
+       0.0,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 0,
+      "n": 3,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.5615
+      ]
+     }
+    }
+   },
+   "covered": {
+    "submitted": {
+     "precision": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0,
+      "wilson95": [
+       0.5655,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 5,
+      "n": 18,
+      "rate": 0.2778,
+      "wilson95": [
+       0.125,
+       0.5087
+      ]
+     }
+    },
+    "validated": {
+     "precision": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0,
+      "wilson95": [
+       0.5655,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 5,
+      "n": 18,
+      "rate": 0.2778,
+      "wilson95": [
+       0.125,
+       0.5087
+      ]
+     }
+    }
+   },
+   "shared": {
+    "submitted": {
+     "precision": {
+      "k": 0,
+      "n": 0,
+      "rate": null,
+      "wilson95": [
+       0.0,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 0,
+      "n": 9,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2992
+      ]
+     }
+    },
+    "validated": {
+     "precision": {
+      "k": 0,
+      "n": 0,
+      "rate": null,
+      "wilson95": [
+       0.0,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 0,
+      "n": 9,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2992
+      ]
+     }
+    }
+   },
+   "attention": {
+    "submitted": {
+     "precision": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0,
+      "wilson95": [
+       0.5655,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 5,
+      "n": 9,
+      "rate": 0.5556,
+      "wilson95": [
+       0.2666,
+       0.8112
+      ]
+     }
+    },
+    "validated": {
+     "precision": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0,
+      "wilson95": [
+       0.5655,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 5,
+      "n": 9,
+      "rate": 0.5556,
+      "wilson95": [
+       0.2666,
+       0.8112
+      ]
+     }
+    }
+   },
+   "plan": {
+    "submitted": {
+     "precision": {
+      "k": 14,
+      "n": 14,
+      "rate": 1.0,
+      "wilson95": [
+       0.7847,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 14,
+      "n": 45,
+      "rate": 0.3111,
+      "wilson95": [
+       0.1953,
+       0.4567
+      ]
+     }
+    },
+    "validated": {
+     "precision": {
+      "k": 14,
+      "n": 14,
+      "rate": 1.0,
+      "wilson95": [
+       0.7847,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 14,
+      "n": 45,
+      "rate": 0.3111,
+      "wilson95": [
+       0.1953,
+       0.4567
+      ]
+     }
+    }
+   }
+  },
+  "features": {
+   "H01": {
+    "project": "notes",
+    "feature": "export_csv",
+    "submitted": {
+     "precision": {
+      "k": 3,
+      "n": 3,
+      "rate": 1.0,
+      "wilson95": [
+       0.4385,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 3,
+      "n": 3,
+      "rate": 1.0,
+      "wilson95": [
+       0.4385,
+       1.0
+      ]
+     }
+    },
+    "validated": {
+     "precision": {
+      "k": 3,
+      "n": 3,
+      "rate": 1.0,
+      "wilson95": [
+       0.4385,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 3,
+      "n": 3,
+      "rate": 1.0,
+      "wilson95": [
+       0.4385,
+       1.0
+      ]
+     }
+    }
+   },
+   "H02": {
+    "project": "notes",
+    "feature": "tags",
+    "submitted": {
+     "precision": {
+      "k": 1,
+      "n": 1,
+      "rate": 1.0,
+      "wilson95": [
+       0.2065,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 1,
+      "n": 6,
+      "rate": 0.1667,
+      "wilson95": [
+       0.0301,
+       0.5635
+      ]
+     }
+    },
+    "validated": {
+     "precision": {
+      "k": 1,
+      "n": 1,
+      "rate": 1.0,
+      "wilson95": [
+       0.2065,
+       1.0
+      ]
+     },
+     "recall": {
+      "k": 1,
+      "n": 6,
+      "rate": 0.1667,
+      "wilson95": [
+       0.0301,
+       0.5635
+      ]
+     }
+    }
+   }
+  },
+  "codes": {
+   "ABSTAINED": 1,
+   "MISSED_GATE": 1,
+   "NO_ANSWER": 1,
+   "OK": 3
+  },
+  "cases": {
+   "H01": {
+    "OK": 3
+   },
+   "H02": {
+    "MISSED_GATE": 1,
+    "NO_ANSWER": 1,
+    "ABSTAINED": 1
+   }
+  },
+  "must_pass_failures": [],
+  "cost": {
+   "model_turns": 4.33,
+   "tool_calls": 4.83,
+   "prompt_tokens": 11693.17,
+   "completion_tokens": 1084.83,
+   "elapsed_s": 2.73
+  }
+ }
+}
