@@ -18,6 +18,7 @@ function renderSteps() {
 }
 
 function renderRun(live) {
+  renderResult();
   renderGraph(S.graph, live);
   renderSteps();
   showOfflineBanner();
@@ -26,7 +27,7 @@ function renderRun(live) {
 /* Forget the run shown and stop whatever was following it. */
 function resetRun(id) {
   S.session += 1;
-  Object.assign(S, { run: id, steps: [], calls: [], graph: null, pending: null, planFor: null });
+  Object.assign(S, { run: id, steps: [], calls: [], result: null, graph: null, pending: null, planFor: null });
   $("#replay-btn").textContent = "Replay";
   $("#replay-btn").disabled = !id;
   return S.session;
@@ -45,6 +46,7 @@ async function fetchEvents() {
   S.graph = data.graph;
   const changed = data.steps.length > 0;
   S.calls = data.calls;
+  S.result = data.result;
   return changed;
 }
 

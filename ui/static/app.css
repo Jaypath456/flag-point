@@ -96,6 +96,23 @@ textarea { resize: vertical; }
 summary { cursor: pointer; color: var(--muted); }
 pre { margin: 6px 0; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 14px; max-height: 340px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
 
+/* result */
+.run-main { display: grid; gap: var(--gap); min-width: 0; }
+.result-card h2 { font-size: 24px; }
+.result-meta { display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: center; color: var(--muted); }
+.result-card p { margin: 10px 0; overflow-wrap: anywhere; }
+.repair-line { border-left: 3px solid var(--warn); background: var(--warn-soft); border-radius: 0 8px 8px 0; padding: 8px 12px; }
+.not-accepted { color: var(--bad); font-weight: 600; }
+.group { border-top: 1px solid var(--border); padding: 12px 0 2px; }
+.group-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.entry { margin: 8px 0 10px; padding-left: 12px; border-left: 3px solid var(--c); }
+.entry b { overflow-wrap: anywhere; }
+.entry .code { margin: 6px 0; padding: 6px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ids { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+button.chip { cursor: pointer; background: var(--accent-soft); color: var(--accent); white-space: normal; text-align: left; overflow-wrap: anywhere; }
+button.chip:hover { border-color: var(--accent); }
+.call .target { outline: 2px solid var(--accent); }
+
 /* graph */
 .graph-card .card-head > div:first-child { flex: 1; }
 .meters { display: flex; gap: 20px; }

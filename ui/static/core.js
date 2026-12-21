@@ -9,6 +9,7 @@ const S = {
   run: null,        // id of the run shown
   steps: [],
   calls: [],
+  result: null,     // the finished run in plain words, null until the finish record
   graph: null,
   pending: null,    // mode of a started run whose trace has no record yet
   mode: "offline",  // mode picked in the form

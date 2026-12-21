@@ -201,7 +201,9 @@ and the limits. After Setup, from the `flagpoint/` folder:
 uv run python -m ui.server
 ```
 
-Then open http://127.0.0.1:8770. `--port` picks another port; Ctrl+C stops it.
+Then open http://127.0.0.1:8770. `--port` picks another port; Ctrl+C stops it. When a run
+finishes, a Result card above the workflow says where the flag goes, as the plan states it, or
+why no plan was accepted; it reads only the trace and the project files.
 
 - It listens on 127.0.0.1 only, uses the standard library, and loads nothing from elsewhere.
 - A run from the page is `uv run flagpoint run ...` in a subprocess, one at a time, stopped after

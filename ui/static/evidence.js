@@ -3,7 +3,7 @@
 /* One block per tool call: arguments, outcome, evidence IDs and the lines behind them. */
 function codeLines(lines) {
   return h("div", { class: "code" }, lines.map((line) =>
-    h("div", { class: line.flagged ? "line flagged" : "line" },
+    h("div", { class: line.flagged ? "line flagged" : "line", "data-n": line.n },
       h("span", { class: "ln" }, line.n),
       h("span", { class: "src" }, line.text),
       line.flagged ? h("span", { class: "tags" }, chip("flagged", "bad")) : h("span"))));
@@ -12,7 +12,7 @@ function codeLines(lines) {
 function evidenceItem(item) {
   const range = item.lines.length
     ? `${item.path}:${item.lines[0].n}-${item.lines[item.lines.length - 1].n}` : "no lines found";
-  return h("details", { open: item.flagged },
+  return h("details", { open: item.flagged, "data-evidence": item.id, "data-path": item.path },
     h("summary", {},
       h("span", { class: item.flagged ? "eid flagged" : "eid" }, item.id), " ",
       h("span", { class: "hint mono" }, range), " ",
@@ -45,4 +45,27 @@ function renderEvidence() {
   if (!S.run) root.replaceChildren(h("div", { class: "empty" }, "Pick a run first."));
   else if (!S.calls.length) root.replaceChildren(h("div", { class: "empty" }, "This run made no tool call."));
   else root.replaceChildren(...S.calls.map(callBlock));
+}
+
+/* Open the Evidence view at one ID. A line ID that no call returned by itself is found
+   inside the source that holds the line. */
+function openEvidence(id) {
+  showTab("evidence");
+  location.hash = "evidence";
+  const items = [...document.querySelectorAll("#evidence details[data-evidence]")];
+  // Several calls can return one ID; the entry point list shows only its `def` line.
+  const length = (item) => item.querySelectorAll(".line").length;
+  let target = items.filter((item) => item.dataset.evidence === id)
+    .sort((a, b) => length(b) - length(a))[0];
+  let line = null;
+  const parts = id.match(/^[^:]+:L:(.+):(\d+)$/);
+  if (!target && parts) {
+    target = items.find((item) => item.dataset.path === parts[1] && item.querySelector(`[data-n="${parts[2]}"]`));
+    line = target && target.querySelector(`[data-n="${parts[2]}"]`);
+  }
+  if (!target) return;
+  target.open = true;
+  document.querySelectorAll("#evidence .target").forEach((n) => n.classList.remove("target"));
+  (line || target).classList.add("target");
+  (line || target).scrollIntoView({ block: "center" });
 }

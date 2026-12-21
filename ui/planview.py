@@ -9,7 +9,7 @@ from ui import projects
 CATEGORIES = ("gate", "inline_gate", "covered", "shared", "attention")
 
 
-def _plan_of(events: list[dict]) -> tuple[dict | None, bool, str | None]:
+def plan_of(events: list[dict]) -> tuple[dict | None, bool, str | None]:
     """(plan, accepted, hash). A rejected run shows the last plan the model submitted."""
     finish = events[-1] if events and events[-1]["node"] == "finish" else {}
     if finish.get("plan"):
@@ -59,7 +59,7 @@ def plan_view(projects_dir: Path, events: list[dict]) -> dict:
     scope = next((e for e in events if e["node"] == "scope"), {})
     finish = events[-1] if events and events[-1]["node"] == "finish" else {}
     project = scope.get("project")
-    plan, accepted, digest = _plan_of(events)
+    plan, accepted, digest = plan_of(events)
     sources = {}
     for path in projects.python_files(projects_dir, project):
         text = projects.read_source(projects_dir, project, path)

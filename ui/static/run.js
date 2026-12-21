@@ -99,6 +99,7 @@ async function replay() {
       if (session !== S.session) return;
       S.graph = data.frames[i];
       S.steps = data.steps.slice(0, i + 1);
+      S.result = data.frames[i].finished ? data.result : null;
       renderRun(!data.frames[i].finished);
       $("#steps").scrollTop = $("#steps").scrollHeight;
     }

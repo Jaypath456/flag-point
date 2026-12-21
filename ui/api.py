@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from ui import evidence, graphview, jobs, limits, planview, projects, results, traces
+from ui import (evidence, graphview, jobs, limits, planview, projects, results, resultview,
+                traces)
 
 
 class NotFound(Exception):
@@ -24,7 +25,7 @@ def options(server, query: dict) -> dict:
 
 
 def events(server, query: dict) -> dict:
-    """Steps from `offset` on, with the graph and tool calls of the whole run so far."""
+    """Steps from `offset` on, with the graph, tool calls and result of the run so far."""
     records = _trace(server, query)
     offset = query.get("offset", "0")
     if not offset.isdigit():
@@ -32,7 +33,8 @@ def events(server, query: dict) -> dict:
     return {"run": query["run"], "offset": len(records),
             "steps": graphview.steps(records)[int(offset):],
             "graph": graphview.graph_view(records),
-            "calls": evidence.tool_calls(server.projects_dir, records)}
+            "calls": evidence.tool_calls(server.projects_dir, records),
+            "result": resultview.result_view(server.projects_dir, records)}
 
 
 def replay(server, query: dict) -> dict:
@@ -40,7 +42,8 @@ def replay(server, query: dict) -> dict:
     records = _trace(server, query)
     return {"run": query["run"], "steps": graphview.steps(records),
             "frames": [graphview.graph_view(records[:i + 1]) for i in range(len(records))],
-            "calls": evidence.tool_calls(server.projects_dir, records)}
+            "calls": evidence.tool_calls(server.projects_dir, records),
+            "result": resultview.result_view(server.projects_dir, records)}
 
 
 def plan(server, query: dict) -> dict:
