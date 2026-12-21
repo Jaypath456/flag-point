@@ -96,13 +96,14 @@ Routing is decided in code from the state, never by the model.
 
 | Tool | Returns |
 |---|---|
-| `list_entry_points` | Commands, handlers and public functions that the project exposes |
+| `list_entry_points` | `main`, the command handlers and the input loop function (`run`) |
 | `search_code(query, limit)` | BM25-ranked functions and lines |
 | `inspect_symbol(symbol)` | Source of one function or class, with line numbers |
 | `find_references(symbol)` | Call sites of a function |
 
-Each result carries evidence IDs, for example `shop:F:shop/pricing.py:apply_discount`
-for a function or `shop:L:shop/checkout.py:42` for a line. Before the first model turn,
+Each result carries evidence IDs, for example `shop:F:pricing.py:apply_discount`
+for a function or `shop:L:checkout.py:12` for a line. Paths are relative to the project
+root, here and in the gold files. Before the first model turn,
 code runs `list_entry_points` and a `search_code` on the feature name. These seed calls
 count against the budget and appear in the trace.
 
@@ -133,15 +134,18 @@ The `validate` node rejects a plan when any of the following holds:
 2. A function or line it names does not exist in the index.
 3. A `gate` or `inline_gate` entry cites nothing that shows the function's source.
 4. An `inline_gate` line falls outside the function it names.
-5. A conclusive plan has no gate.
+5. A conclusive plan has neither a gate nor an inline gate.
 6. An inconclusive plan has confidence above 0.5.
 7. It cites a flagged line.
 
-The `reachability` node then uses the call graph:
-- **covered:** every caller is a gate, an inline gate or covered, so no path from an
-  entry point reaches it without passing a gate;
+The `reachability` node then uses the call graph. Entry points are `main`, the command
+handlers and the input loop function (`run`). Public class methods are not entry points
+by default.
+- **covered:** every call is made by a gate or a covered function, or sits inside an
+  inline-gated branch, so no path from an entry point reaches it without passing a gate;
 - **shared:** at least one caller is outside the feature set;
-- **gate:** the function is an entry point or has a caller outside the feature set;
+- **gate:** the function is an entry point or has a caller outside the feature set,
+  unless every such call sits inside an inline-gated branch, in which case it is covered;
 - **leak:** any entry point that reaches a covered function without passing a gate.
 
 A failure goes back through `repair` once, with the exact problems listed. A second
@@ -287,7 +291,7 @@ The `wizard` project (3 source files and `flags.py`) is a step-by-step signup pr
 
 | Feature | Gold, in short |
 |---|---|
-| `back_button` | gate: `Wizard.back`; inline gate: the `b` input branch in `run`; covered: step-history helpers; shared: `render_step` |
+| `back_button` | inline gate: the `b` input branch in `run`; covered: `Wizard.back` and the step-history helpers; shared: `render_step` |
 | `progress_bar` | covered: `render_progress`; inline gate: the progress call inside `render_step` |
 
 The `notes` project (3 source files and `flags.py`) is a small command-line notes app,

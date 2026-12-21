@@ -50,3 +50,9 @@ def test_refuses_a_symlink_that_leads_outside_the_root(tmp_path):
 def test_refuses_the_gold_labels():
     with pytest.raises(PathViolation):
         safe_join(EVALUATION_DIR, "gold/shop.json")
+
+
+def test_source_files_stay_under_80_lines():
+    folders = ("src", "scripts", "tests", "projects", "evaluation")
+    files = [p for folder in folders for p in (REPO_ROOT / folder).rglob("*.py")]
+    assert not [str(p) for p in files if len(p.read_text().splitlines()) >= 80]

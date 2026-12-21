@@ -1,0 +1,50 @@
+{
+  "projects": [
+    {
+      "id": "shop",
+      "path": "shop",
+      "description": "A command-line store with a cart and checkout.",
+      "held_out": false,
+      "files": {
+        "app.py": "252064a1591f87f098962a00eafa53a5c98842032e1e35bf0305fc1ab76cafc7",
+        "cart.py": "c7eb79c94d664edca728d25719ed9d49c02cca28080da49b8a87855443fa33aa",
+        "checkout.py": "d8f2045607428c869cae779804fc4c825eaa309db94e0396bf117ffca9d16940",
+        "conftest.py": "0686556ea2d96b238834ed7e22e987f87db8470809d5863e894918d14d5bab36",
+        "flags.py": "768eb2a6106df052b1b2a404f3cc5ba3d0af0efb3e7b86e3f4acba565e68c9bf",
+        "pricing.py": "f518f9d2856d309db34339b3c753e225db56d46d2b11bf45a53eb326c0196179",
+        "pytest.ini": "8250d20f42b419af40706490ead78aabab9feba93eab09a3f626e3de5256e1f4",
+        "tests/test_shop.py": "90f47b3f5a91e907eb428bcef7e3ebfbcc4a74f807b62145d92583525889a280"
+      }
+    },
+    {
+      "id": "wizard",
+      "path": "wizard",
+      "description": "A step-by-step signup prompt.",
+      "held_out": false,
+      "files": {
+        "conftest.py": "0686556ea2d96b238834ed7e22e987f87db8470809d5863e894918d14d5bab36",
+        "flags.py": "768eb2a6106df052b1b2a404f3cc5ba3d0af0efb3e7b86e3f4acba565e68c9bf",
+        "flow.py": "d59e893c860bed4e798ceae64b8aa04dddd8cb8a1780e28770e9cebfdb146e21",
+        "pytest.ini": "8250d20f42b419af40706490ead78aabab9feba93eab09a3f626e3de5256e1f4",
+        "render.py": "956599f9206a948eccb5a19d37b6b79b7465942c3d0fb0a57e5f0a4593cf3a0d",
+        "steps.py": "c86ec0e7742a7627ff7bebb5ffb74137c7c3646695a5b6b8dd64b9c21335cb68",
+        "tests/test_wizard.py": "9d678a400bd1007fe45fb340915af6df4043e02f66f6ee072c2105d757ca4b5a"
+      }
+    },
+    {
+      "id": "notes",
+      "path": "notes",
+      "description": "A small command-line notes app.",
+      "held_out": true,
+      "files": {
+        "app.py": "528014e6321ecf36e28276f0f470d792d36e1d658652e0ee89421de4c34fcd96",
+        "conftest.py": "0686556ea2d96b238834ed7e22e987f87db8470809d5863e894918d14d5bab36",
+        "export.py": "8234cf3e0ccab9602fc9402a69f92db42ed7e7cd054b3032adfe1903d20e4e93",
+        "flags.py": "768eb2a6106df052b1b2a404f3cc5ba3d0af0efb3e7b86e3f4acba565e68c9bf",
+        "pytest.ini": "8250d20f42b419af40706490ead78aabab9feba93eab09a3f626e3de5256e1f4",
+        "store.py": "c34cd031fa091fbc16cdc0a54d5c8597f0dc6c06a1474df583ff4fb1bd4ada24",
+        "tests/test_notes.py": "59f75070b746d46ff0c6ff76c5cca86783a1539e234624564d2b1888e709370c"
+      }
+    }
+  ]
+}

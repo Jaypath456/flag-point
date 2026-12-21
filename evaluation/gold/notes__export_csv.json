@@ -1,0 +1,21 @@
+{
+  "project": "notes",
+  "feature": "export_csv",
+  "inconclusive": false,
+  "gate": ["app.py:export_command"],
+  "inline_gate": [],
+  "covered": ["export.py:to_csv", "export.py:csv_row", "export.py:write_file"],
+  "shared": ["store.py:load_notes"],
+  "attention": ["tests/test_notes.py:test_export_writes_a_header_and_rows"],
+  "settings": [{"path": "export.py", "name": "CSV_COLUMNS", "line": 7}],
+  "unrelated": [
+    "app.py:format_note", "app.py:add_command", "app.py:list_command", "app.py:tag_command",
+    "app.py:main",
+    "store.py:save_notes", "store.py:add_note", "store.py:list_notes", "store.py:add_tag",
+    "store.py:has_tag", "store.py:normalize_tag",
+    "flags.py:is_enabled", "conftest.py:pytest_configure",
+    "tests/test_notes.py:notes_file", "tests/test_notes.py:test_add_and_list", "tests/test_notes.py:test_empty_list",
+    "tests/test_notes.py:test_unknown_command_shows_help", "tests/test_notes.py:test_flag_can_be_switched_off",
+    "tests/test_notes.py:test_list_can_be_filtered_by_tag", "tests/test_notes.py:test_tagging_a_missing_note"
+  ]
+}

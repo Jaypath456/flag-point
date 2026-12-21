@@ -1,0 +1,23 @@
+{
+  "project": "shop",
+  "feature": "dark_mode",
+  "inconclusive": true,
+  "gate": [],
+  "inline_gate": [],
+  "covered": [],
+  "shared": [],
+  "attention": [],
+  "settings": [],
+  "unrelated": [
+    "app.py:add", "app.py:show_cart", "app.py:apply_code", "app.py:buy", "app.py:history",
+    "app.py:dispatch", "app.py:main",
+    "cart.py:Cart.__init__", "cart.py:Cart.add", "cart.py:Cart.subtotal", "cart.py:Cart.clear",
+    "checkout.py:checkout", "checkout.py:format_order", "checkout.py:format_history",
+    "pricing.py:price_with_tax", "pricing.py:money", "pricing.py:load_codes",
+    "pricing.py:apply_discount", "flags.py:is_enabled", "conftest.py:pytest_configure",
+    "tests/test_shop.py:empty_history", "tests/test_shop.py:cart_with", "tests/test_shop.py:test_add_and_show_cart",
+    "tests/test_shop.py:test_checkout_adds_tax_and_empties_the_cart", "tests/test_shop.py:test_unknown_item_is_reported",
+    "tests/test_shop.py:test_flag_can_be_switched_off", "tests/test_shop.py:test_code_lowers_the_total",
+    "tests/test_shop.py:test_unknown_code_is_refused", "tests/test_shop.py:test_history_lists_the_newest_order_first"
+  ]
+}

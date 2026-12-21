@@ -13,3 +13,11 @@ class PathViolation(FlagpointError):
 
 class ConfigError(FlagpointError):
     """Required configuration is missing or invalid."""
+
+
+class UnknownProject(FlagpointError):
+    """A project id is not registered in the manifest."""
+
+
+class ChecksumMismatch(FlagpointError):
+    """A project's files do not match the manifest."""

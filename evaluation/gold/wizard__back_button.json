@@ -1,0 +1,23 @@
+{
+  "project": "wizard",
+  "feature": "back_button",
+  "inconclusive": false,
+  "gate": [],
+  "inline_gate": [{"function": "flow.py:run", "line": 45}],
+  "covered": ["flow.py:Wizard.back", "flow.py:Wizard._pop_history", "flow.py:Wizard._clear_answer"],
+  "shared": ["render.py:render_step"],
+  "attention": [
+    "tests/test_wizard.py:test_back_returns_to_the_previous_step",
+    "tests/test_wizard.py:test_back_on_the_first_step_does_nothing",
+    "tests/test_wizard.py:test_typing_b_lets_an_answer_be_changed"
+  ],
+  "settings": [{"path": "render.py", "name": "KEY_HINT", "line": 6}],
+  "unrelated": [
+    "flow.py:Wizard.__init__", "flow.py:Wizard.next", "flow.py:preview", "flow.py:main",
+    "render.py:render_progress", "render.py:render_summary", "steps.py:is_valid",
+    "flags.py:is_enabled", "conftest.py:pytest_configure",
+    "tests/test_wizard.py:play", "tests/test_wizard.py:test_answers_are_collected_in_order",
+    "tests/test_wizard.py:test_invalid_answer_stays_on_the_step", "tests/test_wizard.py:test_preview_shows_every_step",
+    "tests/test_wizard.py:test_flag_can_be_switched_off", "tests/test_wizard.py:test_progress_bar_fills_up"
+  ]
+}

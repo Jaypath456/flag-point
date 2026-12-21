@@ -1,0 +1,23 @@
+{
+  "project": "notes",
+  "feature": "tags",
+  "inconclusive": false,
+  "gate": ["app.py:tag_command"],
+  "inline_gate": [{"function": "store.py:list_notes", "line": 29}],
+  "covered": ["store.py:add_tag", "store.py:has_tag", "store.py:normalize_tag"],
+  "shared": ["store.py:load_notes", "store.py:save_notes"],
+  "attention": [
+    "tests/test_notes.py:test_list_can_be_filtered_by_tag",
+    "tests/test_notes.py:test_tagging_a_missing_note"
+  ],
+  "settings": [],
+  "unrelated": [
+    "app.py:format_note", "app.py:add_command", "app.py:list_command", "app.py:export_command",
+    "app.py:main",
+    "store.py:add_note", "export.py:to_csv", "export.py:csv_row", "export.py:write_file",
+    "flags.py:is_enabled", "conftest.py:pytest_configure",
+    "tests/test_notes.py:notes_file", "tests/test_notes.py:test_add_and_list", "tests/test_notes.py:test_empty_list",
+    "tests/test_notes.py:test_unknown_command_shows_help", "tests/test_notes.py:test_flag_can_be_switched_off",
+    "tests/test_notes.py:test_export_writes_a_header_and_rows"
+  ]
+}
